@@ -25,6 +25,8 @@ The index follows four steps: **Record, Link, Translate, Use**.
 
 Every night, `.github/workflows/refresh.yml` runs the two scripts and publishes `site/` on GitHub Pages.
 
+The pages use the [Nigerian Design System](https://www.design.gov.ng) stylesheet (`site/assets/nds/`, MIT licence) and Inter served from `site/assets/fonts/`. The site is a concept, not a government service, so it carries no coat of arms and no official-website banner.
+
 ## Which records it holds
 
 For each of ten national challenges (the NigeriaRxiv challenges), the most-cited studies since 2010 and the newest ones, plus studies that record TETFund funding. Each study has an author at a Nigerian institution, mentions Nigeria in its title or abstract, and has fewer than 40 authors. Challenges are tagged automatically from OpenAlex's Sustainable Development Goal labels or from keywords, so some studies sit under the wrong challenge.
