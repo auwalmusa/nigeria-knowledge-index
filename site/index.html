@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nigeria Knowledge Index</title>
+<meta name="claude:search" content="A searchable index of Nigerian research organised by national challenges such as electricity, food security and health. People search studies, open a challenge to see who is working on it, describe a problem to find related research, and see what funders such as TETFund have paid for. Green and white pages in the style of a Nigerian public service, like a national research catalogue or library discovery service.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FDFDFD,#0E1512);--ink:light-dark(#171717,#EDF2EF);--muted:light-dark(#555555,#A9B5AF);--line:light-dark(#E0E0E0,#2A3530);--card:light-dark(#FFFFFF,#141D19);--green:light-dark(#007345,#4CC38A);--deep:#00452A;--soft:light-dark(#E6F5EE,#123222);--warn:light-dark(#FFF7E0,#2B2410);--warnline:light-dark(#A16207,#D9A441)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--green)}h1,h2,h3{line-height:1.15;margin:0}
+input,textarea,select,button{font:inherit;font-size:16px;color:var(--ink)}
+:focus-visible{outline:3px solid #008751;outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.muted{color:var(--muted)}.small{font-size:14px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--deep);color:#FDFDFD}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:12px;color:#FDFDFD;text-decoration:none}
+.brand b{display:block;font-size:18px;line-height:22px}.brand span span{display:block;font-size:13px;color:#CFE8DC}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:#FDFDFD;text-decoration:none;padding:10px 12px;border-radius:8px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:rgba(255,255,255,.14)}
+.note{background:var(--warn);border-bottom:1px solid var(--warnline)}
+.note p{margin:0 auto;padding:9px 20px;font-size:14px}
+</style>
+<header>
+<div class="wrap">
+<a class="brand" href="#home">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="6" stroke="#FDFDFD" stroke-width="2"/><circle cx="11" cy="12" r="3" fill="#FDFDFD"/><circle cx="21" cy="12" r="3" fill="#FDFDFD"/><circle cx="16" cy="22" r="3" fill="#FDFDFD"/><path d="M11 12L16 22L21 12Z" stroke="#FDFDFD" stroke-width="1.5"/></svg>
+<span><b>Nigeria Knowledge Index</b><span>Find, connect, solve</span></span>
+</a>
+<nav aria-label="Main">
+<a href="#home" data-nav="home">Search</a>
+<a href="#match" data-nav="match">Match a problem</a>
+<a href="#funders" data-nav="funders">Funders</a>
+<a href="#sources" data-nav="sources">Sources</a>
+</nav>
+</div>
+</header>
+<div class="note"><p class="wrap">Version 0.1, a working prototype. It holds <b id="nrec">real records</b> from OpenAlex, <span id="harv">updated recently</span>; the full index would hold every Nigerian study.</p></div>
+
+<style>
+main{padding-top:28px;padding-bottom:56px}
+.hero h1{font-size:clamp(30px,4.4vw,44px);letter-spacing:-.4px;max-width:20ch}
+.hero p{font-size:17px;max-width:62ch;margin:10px 0 18px;color:var(--muted)}
+.searchbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:14px;font-weight:600}
+.searchbar input[type=search]{height:52px;padding:0 16px;border:1px solid var(--muted);border-radius:10px;background:var(--card);width:100%}
+select{height:44px;padding:0 10px;border:1px solid var(--muted);border-radius:8px;background:var(--card)}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--green);color:light-dark(#FDFDFD,#06140D);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--green);border:2px solid var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--soft);border-color:var(--green);font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;margin-top:28px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+h2{font-size:24px;margin-bottom:6px}h3{font-size:18px}
+.list{list-style:none;margin:0;padding:0}
+.item{padding:14px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item a.t{font-weight:600;font-size:17px;line-height:1.35;text-decoration:none;color:var(--ink)}
+.item a.t:hover{color:var(--green);text-decoration:underline}
+.meta{font-size:14px;color:var(--muted);margin-top:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--ink);text-decoration:none}
+.oa{font-size:13px;font-weight:600;color:var(--green)}
+.bars{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.bars a{display:block;text-decoration:none;color:var(--ink)}
+.bars .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.bars .lab b{font-weight:600}
+.bar{display:block;height:12px;border-radius:6px;background:var(--line);margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:6px}
+.bars a:hover .lab b{color:var(--green);text-decoration:underline}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0 8px}
+.kpi{background:var(--soft);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;line-height:1.1}
+.kpi span{font-size:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:24px}
+.rank{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.rank li{display:flex;justify-content:space-between;gap:12px}
+.rank a{text-decoration:none}.rank a:hover{text-decoration:underline}
+.crumb{font-size:14px;margin-bottom:12px}
+.rec h1{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.3px;max-width:30ch;margin:8px 0 12px}
+.authors{font-size:16px}.authors a{font-size:13px;font-weight:600;text-decoration:none;margin-left:3px}
+.abstract{font-size:17px;line-height:1.65;max-width:72ch}
+textarea{width:100%;min-height:110px;padding:12px 14px;border:1px solid var(--muted);border-radius:10px;background:var(--card);resize:vertical}
+.loading{padding:40px 0;font-size:17px}
+.empty{padding:14px 0;color:var(--muted)}
+.more{margin-top:12px}
+dl.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;font-size:15px;margin:0}
+dl.facts dt{color:var(--muted)}dl.facts dd{margin:0}
+</style>
+<main class="wrap" id="view"><p class="loading" id="loading">Loading the index…</p></main>
+
+<style>
+footer{border-top:1px solid var(--line);background:var(--card)}
+footer .wrap{padding:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted)}
+</style>
+<footer><div class="wrap"><span>Records: <a href="https://openalex.org">OpenAlex</a>, an open catalogue of research (CC0). Every record links back to its source.</span><span>A concept from NigeriaRxiv</span></div></footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+name: Refresh the index
+
+# Every night: download fresh records from OpenAlex, rebuild the data files,
+# and publish the site on GitHub Pages. It can also be run by hand from the Actions tab.
+on:
+  schedule:
+    - cron: "17 2 * * *"   # 02:17 UTC, 03:17 in Nigeria
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download records from OpenAlex
+        working-directory: harvest
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: python harvest.py
+
+      - name: Build the data files
+        working-directory: harvest
+        run: python build.py
+
+      - name: Check the data before publishing
+        run: |
+          python - <<'EOF'
+          import json
+          works = json.load(open("site/data/works.json"))
+          meta = json.load(open("site/data/meta.json"))
+          assert len(works) > 3000, f"only {len(works)} records: not publishing"
+          assert len(meta["challenges"]) == 10
+          print(len(works), "records, harvested", meta["harvested"])
+          EOF
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
