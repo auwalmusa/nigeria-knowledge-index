@@ -1,0 +1,123 @@
+/* Nigeria Knowledge Index: page layout on top of the Nigerian Design System stylesheet (assets/nds/nds.min.css).
+   Uses NDS tokens only: no colours, font sizes or spacing of its own. */
+
+/* Inter, served from this site (NDS: never from Google Fonts). Latin and Latin Extended subsets, weights 400, 500, 600. */
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-ext-500.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-ext-600.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+html{scroll-padding-top:var(--nds-spacing-300)}
+body{overflow-x:clip}
+*{min-width:0}
+
+/* Skip link: hidden until it has focus */
+.nds-skip-link{position:absolute;left:var(--nds-spacing-200);top:calc(-1 * var(--nds-spacing-1000));z-index:10;padding:var(--nds-spacing-150) var(--nds-spacing-200);background:var(--nds-color-surface-canvas);color:var(--nds-color-text-link);font-size:var(--nds-typography-label-large-size);font-weight:var(--nds-typography-label-large-weight);line-height:var(--nds-typography-label-large-line-height);border-radius:var(--nds-radius-100)}
+.nds-skip-link:focus{top:var(--nds-spacing-200)}
+
+/* Masthead: this site has no coat of arms (it is not a government service), so a plain mark sits where it would be */
+.nki-mark{display:block;flex-shrink:0;width:var(--nds-spacing-600);height:var(--nds-spacing-600);color:var(--nds-color-action-primary-default)}
+.nds-lockup--mobile .nki-mark{width:var(--nds-spacing-500);height:var(--nds-spacing-500)}
+.nki-lockup .nds-lockup__name{font-weight:var(--nds-typography-title-large-weight)}
+.nki-lockup .nds-lockup__prefix{font-weight:var(--nds-typography-utility-overline-weight)}
+.nds-header--mobile .nds-header__search{display:none}
+.nki-on-home .nds-header__search{visibility:hidden}
+.nds-header--mobile .nds-primary-nav{flex-wrap:wrap}
+.nds-header--mobile .nds-primary-nav__mobile-list{flex:1 0 100%;margin-top:var(--nds-spacing-100)}
+.nds-header--mobile .nds-primary-nav__mobile-list[hidden]{display:none}
+.nds-footer{--nds-footer-max-width:calc(var(--nds-grid-container-max) + 2 * var(--nds-grid-margin))}
+.nki-footer-mark{width:var(--nds-spacing-500);height:var(--nds-spacing-500);color:var(--nds-color-action-primary-default);flex-shrink:0}
+.nki-footer-about{margin:0;max-width:60ch;color:var(--nds-color-text-secondary);font-size:var(--nds-typography-body-small-size);line-height:var(--nds-typography-body-small-line-height)}
+
+/* Page */
+main{padding-block:var(--nds-spacing-400) var(--nds-layout-section-gap)}
+#main:focus,#main:focus-visible{outline:none;box-shadow:none}
+#view > .nds-breadcrumb{margin-bottom:var(--nds-spacing-300)}
+main a:not([class]){color:var(--nds-color-text-link)}
+main a:not([class]):hover{color:var(--nds-color-action-primary-hover)}
+.nki-h1{margin:0 0 var(--nds-spacing-200);max-width:28ch}
+.nki-h1--long{max-width:40ch;font-size:var(--nds-typography-headline-small-size);line-height:var(--nds-typography-headline-small-line-height);letter-spacing:var(--nds-typography-headline-small-letter-spacing)}
+.nki-overline{margin:0 0 var(--nds-spacing-100);color:var(--nds-color-text-secondary);font-size:var(--nds-typography-utility-overline-size);font-weight:var(--nds-typography-utility-overline-weight);line-height:var(--nds-typography-utility-overline-line-height);letter-spacing:var(--nds-typography-utility-overline-letter-spacing);text-transform:uppercase}
+.nki-lead{margin:0 0 var(--nds-spacing-300);max-width:66ch;color:var(--nds-color-text-secondary);font-size:var(--nds-typography-body-large-size);line-height:var(--nds-typography-body-large-line-height)}
+.nki-h2{margin:0 0 var(--nds-spacing-100);font-size:var(--nds-typography-title-large-size);font-weight:var(--nds-typography-title-large-weight);line-height:var(--nds-typography-title-large-line-height);letter-spacing:var(--nds-typography-title-large-letter-spacing)}
+.nki-h3{margin:0 0 var(--nds-spacing-100);font-size:var(--nds-typography-title-medium-size);font-weight:var(--nds-typography-title-medium-weight);line-height:var(--nds-typography-title-medium-line-height);letter-spacing:var(--nds-typography-title-medium-letter-spacing)}
+.nki-hint{margin:0 0 var(--nds-spacing-200);max-width:66ch;color:var(--nds-color-text-secondary);font-size:var(--nds-typography-body-small-size);line-height:var(--nds-typography-body-small-line-height)}
+.nki-count{color:var(--nds-color-text-secondary);font-weight:var(--nds-typography-body-medium-weight)}
+.nki-actions{display:flex;flex-wrap:wrap;gap:var(--nds-spacing-150);margin:var(--nds-spacing-300) 0}
+.nki-block{margin-top:var(--nds-layout-block-gap)}
+.nki-panel{border:var(--nds-border-width-thin) solid var(--nds-color-border-subtle);border-radius:var(--nds-radius-050);background:var(--nds-color-surface-canvas);padding:var(--nds-layout-card-padding)}
+.nki-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--nds-layout-block-gap);margin-top:var(--nds-layout-block-gap)}
+.nki-two{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--nds-spacing-300);margin-top:var(--nds-layout-block-gap)}
+@media (min-width:1024px){
+  .nki-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  .nki-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.nki-stack{display:flex;flex-direction:column;gap:var(--nds-spacing-300)}
+
+/* Search form */
+.nki-search{display:flex;flex-direction:column;gap:var(--nds-spacing-200);max-width:60rem}
+.nki-search .nds-text-input--search{max-width:none}
+.nki-filters{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--nds-spacing-200);align-items:end}
+@media (min-width:768px){.nki-filters{grid-template-columns:repeat(3,minmax(0,1fr)) auto}}
+.nki-filters .nds-checkbox{padding-bottom:var(--nds-spacing-100)}
+.nki-try{display:flex;flex-wrap:wrap;align-items:center;gap:var(--nds-spacing-100);margin-top:var(--nds-spacing-200)}
+.nki-try > span{color:var(--nds-color-text-secondary);font-size:var(--nds-typography-body-small-size);line-height:var(--nds-typography-body-small-line-height);margin-right:var(--nds-spacing-050)}
+
+/* Study list */
+.nki-results{list-style:none;margin:0;padding:0}
+.nki-result{padding:var(--nds-spacing-200) 0;border-bottom:var(--nds-border-width-thin) solid var(--nds-color-border-divider)}
+.nki-result:first-child{padding-top:var(--nds-spacing-100)}
+.nki-result:last-child{border-bottom:0}
+.nki-result__title{margin:0;font-size:var(--nds-typography-body-large-emphasized-size);font-weight:var(--nds-typography-body-large-emphasized-weight);line-height:var(--nds-typography-body-large-emphasized-line-height)}
+.nki-result__title a{color:var(--nds-color-text-link);text-decoration:underline;text-decoration-thickness:var(--nds-border-width-thin);text-underline-offset:var(--nds-spacing-050)}
+.nki-result__title a:hover{color:var(--nds-color-action-primary-hover);text-decoration-thickness:var(--nds-border-width-thick)}
+.nki-meta{margin:var(--nds-spacing-050) 0 0;color:var(--nds-color-text-secondary);font-size:var(--nds-typography-body-small-size);line-height:var(--nds-typography-body-small-line-height)}
+.nki-meta a{color:var(--nds-color-text-link)}
+.nki-badges{display:flex;flex-wrap:wrap;gap:var(--nds-spacing-100);margin-top:var(--nds-spacing-100)}
+.nki-empty{margin:var(--nds-spacing-200) 0;color:var(--nds-color-text-secondary)}
+.nki-more{margin-top:var(--nds-spacing-200)}
+
+/* Bars: studies about Nigeria per challenge */
+.nki-bars{list-style:none;margin:var(--nds-spacing-200) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--nds-spacing-200)}
+.nki-bars__row{display:flex;justify-content:space-between;gap:var(--nds-spacing-100);font-size:var(--nds-typography-body-small-size);line-height:var(--nds-typography-body-small-line-height)}
+.nki-bars__row a{color:var(--nds-color-text-link);font-weight:var(--nds-typography-body-small-emphasized-weight)}
+.nki-bars__row span{color:var(--nds-color-text-secondary);font-variant-numeric:tabular-nums}
+.nki-bar{display:block;height:var(--nds-spacing-100);margin-top:var(--nds-spacing-050);border-radius:var(--nds-radius-025);background:var(--nds-color-surface-muted);overflow:hidden}
+.nki-bar i{display:block;height:100%;background:var(--nds-color-action-primary-default)}
+
+/* Key figures sit in a bordered band */
+.nki-figures{margin-top:var(--nds-spacing-300);padding:var(--nds-spacing-300) 0;border-block:var(--nds-border-width-thin) solid var(--nds-color-border-divider)}
+
+/* Tables: long names wrap */
+.nki-table .nds-data-table__table{table-layout:auto}
+.nki-table tbody th,.nki-table tbody td{white-space:normal;font-size:var(--nds-typography-body-small-size);line-height:var(--nds-typography-body-small-line-height)}
+.nki-table tbody th[scope=row] a{color:var(--nds-color-text-link);font-weight:var(--nds-typography-body-small-emphasized-weight)}
+.nki-table .nki-num{width:1%}
+.nki-sources tbody td,.nki-sources tbody th{vertical-align:top}
+
+/* Record page */
+.nki-authors{margin:0 0 var(--nds-spacing-100);font-size:var(--nds-typography-body-medium-size)}
+.nki-orcid{margin-left:var(--nds-spacing-050);font-size:var(--nds-typography-label-small-size);font-weight:var(--nds-typography-label-small-weight);color:var(--nds-color-text-link)}
+.nki-abstract{margin:0;max-width:72ch;font-size:var(--nds-typography-body-large-size);line-height:var(--nds-typography-body-large-line-height)}
+.nki-facts{margin:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.nki-facts > div{padding:var(--nds-spacing-150) 0;border-bottom:var(--nds-border-width-thin) solid var(--nds-color-border-divider)}
+.nki-facts > div:last-child{border-bottom:0}
+.nki-facts dt{color:var(--nds-color-text-secondary);font-size:var(--nds-typography-label-medium-size);font-weight:var(--nds-typography-label-medium-weight);line-height:var(--nds-typography-label-medium-line-height)}
+.nki-facts dd{margin:var(--nds-spacing-050) 0 0;font-size:var(--nds-typography-body-small-size);line-height:var(--nds-typography-body-small-line-height);overflow-wrap:anywhere}
+.nki-people{list-style:none;margin:0;padding:0}
+.nki-people li{display:flex;justify-content:space-between;gap:var(--nds-spacing-200);padding:var(--nds-spacing-150) 0;border-bottom:var(--nds-border-width-thin) solid var(--nds-color-border-divider);font-size:var(--nds-typography-body-small-size);line-height:var(--nds-typography-body-small-line-height)}
+.nki-people li:last-child{border-bottom:0}
+.nki-people b{font-weight:var(--nds-typography-body-small-emphasized-weight);font-variant-numeric:tabular-nums}
+.nki-list{margin:var(--nds-spacing-100) 0 0;padding-left:var(--nds-spacing-300);display:flex;flex-direction:column;gap:var(--nds-spacing-100)}
+
+/* Match a problem */
+.nki-match{max-width:52rem}
+.nki-match .nds-textarea__control{resize:vertical}
+
+/* Loading */
+.nki-loading{display:flex;align-items:center;gap:var(--nds-spacing-150);padding:var(--nds-spacing-600) 0;color:var(--nds-color-text-secondary)}
+.nki-loading svg{width:var(--nds-size-icon-md);height:var(--nds-size-icon-md);fill:var(--nds-color-action-primary-default)}
+@media (prefers-reduced-motion:no-preference){.nki-loading svg{animation:nki-spin 1s linear infinite}}
+@keyframes nki-spin{to{transform:rotate(360deg)}}
