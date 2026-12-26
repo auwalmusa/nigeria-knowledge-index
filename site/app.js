@@ -430,7 +430,7 @@ function funders() {
   <h1 class="nki-h1">Who pays for Nigerian research</h1>
   <p class="nki-lead">Funders are listed only where a study records them, so most Nigerian studies show none. This is the gap that grant numbers on every output would close.</p>
   ${figures([[fmt((M.totals || {}).tetfund), 'studies in OpenAlex that record TETFund funding'], [fmt(W.filter(w => w.tf).length), 'of those are in this index'], [fmt(W.filter(w => (w.fd || []).length).length), 'studies in this index name any funder']], `Source: OpenAlex, ${esc(niceDate(M.harvested))}.`)}
-  <div class="nki-actions">${btnLink('#funder-f4320325463', "Open TETFund's page", 'primary')}</div>
+  <div class="nki-actions">${btnLink('#funder-f4320325463', "Open TETFund's page", 'primary')}${btnLink('#scan', 'See the duplication scan')}</div>
   ${panel('Funders named most often in this index', table('Funders named most often', fd.slice(0, 30), funderHref, i => funder(i)[0], 'Funder'))}`;
 }
 
@@ -448,7 +448,7 @@ function funderView(fid) {
   ${crumbs([['#funders', 'Funders']], name)}
   <p class="nki-overline">Funder</p>
   <h1 class="nki-h1">${esc(name)}</h1>
-  <p class="nki-meta"><a href="https://openalex.org/${esc(oid)}">This funder on OpenAlex</a></p>
+  <p class="nki-meta"><a href="https://openalex.org/${esc(oid)}">This funder on OpenAlex</a>${oid === 'F4320325463' ? ' · <a href="#scan">Duplication scan of its studies</a>' : ''}</p>
   ${figures(figs, oid === 'F4320325463' ? `Source: OpenAlex, ${esc(niceDate(M.harvested))}. OpenAlex holds ${fmt((M.totals || {}).tetfund)} studies recording this funder.` : `Source: OpenAlex, ${esc(niceDate(M.harvested))}.`)}
   <div class="nki-two">
     ${panel('Challenges it funds', chs.length ? bars(chs.map(([s, n]) => [`#${s}`, chName(s), n]), chs[0][1]) : '<p class="nki-empty">None of its studies here are tagged to a challenge.</p>')}
@@ -499,6 +499,55 @@ function matches() {
   </div>`;
 }
 
+/* ---------- duplication scan (data/scan.json, built nightly by harvest/scan.py) ---------- */
+let S = null, scanAll = false;
+function study(x) {
+  const local = byId.has(x.id);
+  const href = local ? '#' + x.id.toLowerCase() : x.url;
+  return `<div class="nki-pair__study"><p class="nki-pair__title"><a href="${esc(href)}">${esc(x.t)}</a>${local ? '' : '<span class="nds-sr-only"> (opens another site)</span>'}</p>
+  <p class="nki-meta">${esc(x.y || '')}${(x.inst || []).length ? ' · ' + esc(x.inst.join(', ')) : ''}</p></div>`;
+}
+const pairItem = p => `<li class="nki-pair"><div class="nki-pair__head">${p.very ? badge('Very similar', 'warning') : badge('Closely related')}<span class="nki-meta">Score ${p.s.toFixed(2)}</span></div>
+  <div class="nki-pair__studies">${study(p.a)}${study(p.b)}</div></li>`;
+async function scanView() {
+  setTitle('Duplication scan');
+  if (!S) {
+    view.innerHTML = '<p class="nki-empty">Loading the scan…</p>';
+    try { S = await getJSON('data/scan.json'); } catch (e) {
+      view.innerHTML = `${crumbs([['#funders', 'Funders']], 'Duplication scan')}<div class="nds-alert nds-alert--info nds-alert--default" role="status"><div class="nds-alert__inner"><p class="nds-alert__title">The scan is not available right now</p><p class="nds-alert__message">It is rebuilt every night. Try again later.</p></div></div>`;
+      return;
+    }
+    if (location.hash.slice(1).toLowerCase() !== 'scan') return;
+  }
+  const very = S.pairs.filter(p => p.very), rel = S.pairs.filter(p => !p.very);
+  const relShown = scanAll ? rel : rel.slice(0, 10);
+  view.innerHTML = `
+  ${crumbs([['#funders', 'Funders']], 'Duplication scan')}
+  <p class="nki-overline">Duplication scan · version 0.1</p>
+  <h1 class="nki-h1">Is Nigeria paying for the same study twice?</h1>
+  <p class="nki-lead">This scan compares the title and abstract of every study that records TETFund funding, to find studies by different teams that are very similar. A second study in another place can be useful. But teams that knew of each other could have worked together, shared data or built on each other’s results.</p>
+  ${figures([[fmt(S.scanned), 'TETFund-funded studies compared'], [fmt(S.counts.very), 'pairs from different institutions are very similar'], [fmt(S.counts.related), 'more pairs are closely related']], `Source: OpenAlex, ${esc(niceDate(S.run))}. Automatic scan, not yet checked by subject experts.`)}
+  ${panel('Very similar, different teams', very.length ? `<ul class="nki-pairs">${very.map(pairItem).join('')}</ul>` : '<p class="nki-empty">No pairs at this level tonight.</p>', `Score ${S.cutoffs.very.toFixed(2)} or above. A first reading found that most of these pairs study the same question in a different place.`)}
+  <div class="nki-block">${panel('Closely related, different teams', rel.length ? `<ul class="nki-pairs">${relShown.map(pairItem).join('')}</ul>${rel.length > 10 ? `<button type="button" class="nds-button nds-button--secondary nds-button--md" id="scan-more">${scanAll ? 'Show fewer' : `Show all ${fmt(rel.length)}`}</button>` : ''}` : '<p class="nki-empty">No pairs at this level tonight.</p>', `Score ${S.cutoffs.related.toFixed(2)} to ${S.cutoffs.very.toFixed(2)}: related topics or methods, worth a look.`)}</div>
+  <div class="nki-two">
+    ${panel('How the scan works', `<ol class="nki-list">
+      <li>It takes every study in OpenAlex that records TETFund funding and has a Nigerian institution (${fmt(S.credited)}).</li>
+      <li>It keeps research outputs with an English abstract of at least 50 words (${fmt(S.scanned)}).</li>
+      <li>It weights the words in each title and abstract (TF-IDF) and scores every pair from 0 (nothing in common) to 1 (identical) by cosine similarity.</li>
+      <li>It leaves out pairs that share an author or an institution. These are usually one team’s follow-up work, or versions of one paper.</li>
+      <li>The cut-offs were set by reading the pairs in each band.</li></ol>
+      <p class="nki-hint">The method follows Garner and colleagues, who used text comparison to find overlapping awards among about half a million US grant summaries (<a href="https://doi.org/10.1038/493599a">Nature, 2013</a>). TF-IDF weighting comes from <a href="https://doi.org/10.1016/0306-4573(88)90021-0">Salton and Buckley, 1988</a>.</p>`)}
+    ${panel('Limits of version 0.1', `<ul class="nki-list">
+      <li>It sees only studies that record TETFund in OpenAlex. Most TETFund-funded work does not, so the true overlap is likely higher.</li>
+      <li>It compares words, not meaning. Studies that describe the same work in different words are missed.</li>
+      <li>Similar is not the same. Each pair needs a subject expert to judge it.</li>
+      <li>It looks at published papers. The check that saves money comes before funding: new proposals against TETFund’s past awards and NERD’s theses (planned for the pilot).</li>
+      <li>Author and institution records in OpenAlex are sometimes split, so a few pairs may still be one team.</li>
+      <li>It runs again every night, so the numbers can change slightly.</li></ul>`)}
+  </div>`;
+  document.getElementById('scan-more')?.addEventListener('click', () => { scanAll = !scanAll; scanView(); });
+}
+
 function sources() {
   setTitle('How it works');
   const rows = [
@@ -517,7 +566,7 @@ function sources() {
   <div class="nki-two">
     ${panel('What it is for', `<ul class="nki-list">
       <li><b>Researchers and supervisors:</b> check whether Nigeria has already done or funded a study before it starts, and find partners in other universities.</li>
-      <li><b>Funders such as TETFund:</b> see what each grant produced, and which projects are ready for their next stage on the TRL 1 to 9 scale (planned).</li>
+      <li><b>Funders such as TETFund:</b> see what each grant produced, spot <a href="#scan">very similar funded studies</a>, and see which projects are ready for their next stage on the TRL 1 to 9 scale (planned).</li>
       <li><b>Entrepreneurs and industry:</b> find the research, experts and institutions behind an idea, then an introduction through a technology transfer office.</li>
       <li><b>Policy makers:</b> see who works on each national challenge, and where the gaps are.</li></ul>`)}
     ${panel('How it fits with national systems', `<ul class="nki-list">
@@ -597,6 +646,7 @@ function route() {
   else if (h === 'match') match();
   else if (h === 'funders') funders();
   else if (h === 'sources') sources();
+  else if (h === 'scan') scanView();
   else home();
   if (routed) { scrollTo(0, 0); document.getElementById('main').focus({preventScroll: true}); }
   routed = true;
