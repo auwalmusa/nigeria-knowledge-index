@@ -504,9 +504,10 @@ function study(x) {
   const local = byId.has(x.id);
   const href = local ? '#' + x.id.toLowerCase() : x.url;
   return `<div class="nki-pair__study"><p class="nki-pair__title"><a href="${esc(href)}">${esc(x.t)}</a>${local ? '' : '<span class="nds-sr-only"> (opens another site)</span>'}</p>
-  <p class="nki-meta">${esc(x.y || '')}${(x.inst || []).length ? ' · ' + esc(x.inst.join(', ')) : ''}</p></div>`;
+  <p class="nki-meta">${esc(x.y || '')}${(x.inst || []).length ? ' · ' + esc(x.inst.join(', ')) : ''}</p>
+  ${(x.f || []).length ? `<p class="nki-meta">Funders credited: ${esc(x.f.join(', '))}</p>` : ''}</div>`;
 }
-const pairItem = p => `<li class="nki-pair"><div class="nki-pair__head">${p.very ? badge('Very similar', 'warning') : badge('Closely related')}<span class="nki-meta">Score ${p.s.toFixed(2)}</span></div>
+const pairItem = p => `<li class="nki-pair"><div class="nki-pair__head">${p.very ? badge('Very similar', 'warning') : badge('Closely related')}${p.cross ? badge('Different funders', 'info') : ''}<span class="nki-meta">Score ${p.s.toFixed(2)}</span></div>
   <div class="nki-pair__studies">${study(p.a)}${study(p.b)}</div></li>`;
 async function scanView() {
   setTitle('Duplication scan');
@@ -520,31 +521,38 @@ async function scanView() {
   }
   const very = S.pairs.filter(p => p.very), rel = S.pairs.filter(p => !p.very);
   const relShown = scanAll ? rel : rel.slice(0, 10);
+  const funders = S.funders || [], cross = (S.counts.crossVery || 0) + (S.counts.crossRelated || 0);
+  const funderTable = `<div class="nds-data-table nki-table"><div class="nds-data-table__scroll" role="region" aria-label="Funders in the scan" tabindex="0"><table class="nds-data-table__table">
+    <caption class="nds-sr-only">Funders in the scan</caption>
+    <thead><tr><th scope="col" class="nds-data-table__col--text">Funder</th><th scope="col" class="nds-data-table__col--numeric nki-num">Studies compared</th></tr></thead>
+    <tbody>${funders.map(f => `<tr><th scope="row">${esc(f.name)}</th><td class="nds-data-table__cell--numeric">${fmt(f.n)}</td></tr>`).join('')}</tbody></table></div></div>`;
   view.innerHTML = `
   ${crumbs([['#funders', 'Funders']], 'Duplication scan')}
-  <p class="nki-overline">Duplication scan · version 0.1</p>
+  <p class="nki-overline">Duplication scan · version 0.2</p>
   <h1 class="nki-h1">Similar funded studies by different teams</h1>
-  <p class="nki-lead">This scan compares the titles and abstracts of studies that record TETFund funding, and lists pairs by different teams that use very similar words. Similar is not the same: repeating a study in another place can be good science. Each pair is a prompt for experts to look, not a finding of wrongdoing.</p>
-  ${figures([[fmt(S.scanned), 'TETFund-funded studies compared'], [fmt(S.counts.very), 'pairs from different institutions are very similar'], [fmt(S.counts.related), 'more pairs are closely related']], `Source: OpenAlex, ${esc(niceDate(S.run))}. Automatic scan, not yet checked by subject experts.`)}
+  <p class="nki-lead">This scan compares the titles and abstracts of studies that record funding from a Nigerian funder, such as TETFund, PTDF or a university’s own research grant, and lists pairs by different teams that use very similar words. Similar is not the same: repeating a study in another place can be good science. Each pair is a prompt for experts to look, not a finding of wrongdoing.</p>
+  ${figures([[fmt(S.scanned), 'studies credited to Nigerian funders compared'], [fmt(S.counts.very), 'pairs from different institutions are very similar'], [fmt(S.counts.related), 'more pairs are closely related'], [fmt(cross), 'of these pairs have no Nigerian funder in common']], `Source: OpenAlex, ${esc(niceDate(S.run))}. Automatic scan, not yet checked by subject experts.`)}
   <p class="nki-hint">Are you an author of a study listed here? Email <a href="mailto:auwal@auwalmusa.com">auwal@auwalmusa.com</a> to add context or ask for a correction.</p>
-  ${panel('Very similar, different teams', very.length ? `<ul class="nki-pairs">${very.map(pairItem).join('')}</ul>` : '<p class="nki-empty">No pairs at this level tonight.</p>', `Score ${S.cutoffs.very.toFixed(2)} or above. Automatic scan, not yet reviewed by subject experts.`)}
+  ${panel('Very similar, different teams', very.length ? `<ul class="nki-pairs">${very.map(pairItem).join('')}</ul>` : '<p class="nki-empty">No pairs at this level tonight.</p>', `Score ${S.cutoffs.very.toFixed(2)} or above. “Different funders” means the two studies share no Nigerian funder.`)}
   <div class="nki-block">${panel('Closely related, different teams', rel.length ? `<ul class="nki-pairs">${relShown.map(pairItem).join('')}</ul>${rel.length > 10 ? `<button type="button" class="nds-button nds-button--secondary nds-button--md" id="scan-more">${scanAll ? 'Show fewer' : `Show all ${fmt(rel.length)}`}</button>` : ''}` : '<p class="nki-empty">No pairs at this level tonight.</p>', `Score ${S.cutoffs.related.toFixed(2)} to ${S.cutoffs.very.toFixed(2)}: related topics or methods, worth a look.`)}</div>
   <div class="nki-two">
     ${panel('How the scan works', `<ol class="nki-list">
-      <li>It takes every study in OpenAlex that records TETFund funding and has a Nigerian institution (${fmt(S.credited)}).</li>
+      <li>It takes every study in OpenAlex that records funding from one of the funders OpenAlex places in Nigeria and has a Nigerian institution (${fmt(S.credited)}).</li>
       <li>It keeps research outputs with an English abstract of at least 50 words (${fmt(S.scanned)}).</li>
       <li>It weights the words in each title and abstract (TF-IDF) and scores every pair from 0 (nothing in common) to 1 (identical) by cosine similarity.</li>
-      <li>It leaves out pairs that share an author or an institution. These are usually one team’s follow-up work, or versions of one paper.</li>
+      <li>It leaves out pairs that share an author or an institution, or where one institution is part of the other, such as a university and its teaching hospital. These are usually one team’s follow-up work, or versions of one paper.</li>
+      <li>It marks a pair “Different funders” when the two studies share no Nigerian funder.</li>
       <li>The cut-offs were set by reading the pairs in each band.</li></ol>
       <p class="nki-hint">The method follows Garner and colleagues, who used text comparison to find overlapping awards among about half a million US grant summaries (<a href="https://doi.org/10.1038/493599a">Nature, 2013</a>). TF-IDF weighting comes from <a href="https://doi.org/10.1016/0306-4573(88)90021-0">Salton and Buckley, 1988</a>.</p>`)}
-    ${panel('Limits of version 0.1', `<ul class="nki-list">
-      <li>It sees only studies that record TETFund in OpenAlex. Most TETFund-funded work does not, so the true overlap is likely higher.</li>
+    ${panel('Limits of version 0.2', `<ul class="nki-list">
+      <li>It sees only studies that record a Nigerian funder in OpenAlex. Much funded work does not, so the true overlap is likely higher.</li>
       <li>It compares words, not meaning. Studies that describe the same work in different words are missed.</li>
       <li>Similar is not the same. Each pair needs a subject expert to judge it.</li>
-      <li>It looks at published papers. The check that saves money comes before funding: new proposals against TETFund’s past awards and NERD’s theses (planned for the pilot).</li>
+      <li>It looks at published papers. The check that saves money comes before funding: new proposals against funders’ past awards and NERD’s theses (planned for the pilot).</li>
       <li>Author and institution records in OpenAlex are sometimes split, so a few pairs may still be one team.</li>
       <li>It runs again every night, so the numbers can change slightly.</li></ul>`)}
-  </div>`;
+  </div>
+  <div class="nki-block">${panel('Funders in the scan', funderTable, `${fmt(funders.length)} funders based in Nigeria have at least one study in the scan. A study can name more than one funder.`)}</div>`;
   document.getElementById('scan-more')?.addEventListener('click', () => { scanAll = !scanAll; scanView(); });
 }
 

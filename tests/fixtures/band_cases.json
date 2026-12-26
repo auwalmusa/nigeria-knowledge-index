@@ -1,0 +1,14 @@
+[
+  {"score": 0.0, "expected": null},
+  {"score": 0.1, "expected": null},
+  {"score": 0.2999, "expected": null},
+  {"score": 0.29999999, "expected": null},
+  {"score": 0.30, "expected": "closely related"},
+  {"score": 0.35, "expected": "closely related"},
+  {"score": 0.3999, "expected": "closely related"},
+  {"score": 0.39999999, "expected": "closely related"},
+  {"score": 0.40, "expected": "very similar"},
+  {"score": 0.4001, "expected": "very similar"},
+  {"score": 0.95, "expected": "very similar"},
+  {"score": 1.0, "expected": "very similar"}
+]

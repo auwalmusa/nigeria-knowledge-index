@@ -40,7 +40,6 @@ jobs:
         run: python build.py
 
       - name: Run the duplication scan
-        continue-on-error: true
         working-directory: harvest
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
@@ -56,7 +55,9 @@ jobs:
           meta = json.load(open("site/data/meta.json"))
           assert len(works) > 3000, f"only {len(works)} records: not publishing"
           assert len(meta["challenges"]) == 10
-          print(len(works), "records, harvested", meta["harvested"])
+          scan = json.load(open("site/data/scan.json"))
+          assert scan["scanned"] > 5000, f"scan compared only {scan['scanned']} studies: not publishing"
+          print(len(works), "records, harvested", meta["harvested"], "; scan compared", scan["scanned"])
           EOF
 
       - uses: actions/configure-pages@v5
