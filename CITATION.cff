@@ -6,6 +6,14 @@ authors:
   - family-names: Musa
     given-names: Auwal
     orcid: "https://orcid.org/0000-0002-9356-9938"
+doi: 10.5281/zenodo.25665293
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25665293
+    description: "All versions (always resolves to the latest release)"
+  - type: doi
+    value: 10.5281/zenodo.25665294
+    description: "Version v0.2.0, archived 26 December 2026"
 repository-code: "https://github.com/auwalmusa/nigeria-knowledge-index"
 url: "https://ngki.org"
 license: AGPL-3.0-or-later

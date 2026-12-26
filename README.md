@@ -1,5 +1,7 @@
 # Nigeria Knowledge Index
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25665293.svg)](https://doi.org/10.5281/zenodo.25665293)
+
 Find Nigerian research, the people behind it and who paid for it, and check whether a study has already been done before you start. A concept from [NigeriaRxiv](https://ngrxiv.org). It is a prototype, not a government service, and no public body has endorsed it.
 
 **Live site:** https://ngki.org (also at https://auwalmusa.github.io/nigeria-knowledge-index/)
@@ -63,6 +65,12 @@ The OpenAlex key lives only in the repository's secrets (`OPENALEX_API_KEY`), ne
 ## Data
 
 Records come from OpenAlex, which releases its data under CC0.
+
+## How to cite
+
+Musa, A. (2026). *Nigeria Knowledge Index* (Version v0.2.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25665294
+
+To cite all versions, use https://doi.org/10.5281/zenodo.25665293. Each GitHub release is archived on Zenodo with its own DOI and copied to Software Heritage.
 
 ## Licence
 
