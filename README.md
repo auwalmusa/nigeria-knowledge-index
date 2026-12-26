@@ -66,12 +66,12 @@ Records come from OpenAlex, which releases its data under CC0.
 
 ## Licence
 
-Copyright (c) 2026 Auwal Muhammad Musa.
+Copyright (c) 2026 Auwal Musa.
 
 | What | Licence | What it means |
 |---|---|---|
 | Code (`harvest/`, `site/app.js`, `site/index.html`, `site/assets/site.css`, `.github/`) | [GNU AGPL v3.0 or later](LICENSE) | Anyone may use, study and change the code. Anyone who runs a changed version as a website or service must publish their full source code under the same licence and keep the copyright notices. |
-| Content the project creates (page text, the duplication scan results, the national challenge groupings and other curation) | [CC BY 4.0](LICENSE-CONTENT) | Free to reuse with credit: "Nigeria Knowledge Index (https://ngki.org), Auwal Muhammad Musa". |
+| Content the project creates (page text, the duplication scan results, the national challenge groupings and other curation) | [CC BY 4.0](LICENSE-CONTENT) | Free to reuse with credit: "Nigeria Knowledge Index (https://ngki.org), Auwal Musa". |
 | Research records from OpenAlex | CC0 | Free for anyone, as OpenAlex publishes them. |
 | Nigerian Design System stylesheet | [MIT](site/assets/nds/LICENSE) | |
 | Inter font | [SIL OFL 1.1](site/assets/fonts/OFL.txt) | |

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (c) 2026 Auwal Muhammad Musa. See LICENSE.
+# Copyright (c) 2026 Auwal Musa. See LICENSE.
 """Duplication scan, version 0.1: which TETFund-funded studies by different teams ask almost the same question?
 
 1. Download every OpenAlex work that records TETFund funding and has a Nigerian institution.
