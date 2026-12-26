@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+   Copyright (c) 2026 Auwal Muhammad Musa. See LICENSE. */
 /* Nigeria Knowledge Index, version 0.2. Pages use the Nigerian Design System (assets/nds).
    Four steps: Reuse, Link, Translate, Use.
    Reuse: data/works.json, records that already exist in OpenAlex (NIRIS, NERD, NAPiD, TETFund and NOTAP later).
