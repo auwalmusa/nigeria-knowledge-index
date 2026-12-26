@@ -12,7 +12,7 @@ An open index that turns Nigerian research into results: find the closest earlie
 
 The Nigeria Knowledge Index (NGKI) links Nigerian research outputs to their authors, institutions, funders and national development challenges. It is built from open bibliographic records in OpenAlex, refreshed every night, and served as a static website at [ngki.org](https://ngki.org).
 
-NGKI helps answer practical questions before research money is spent: which earlier Nigerian studies are closest to a planned one, who did them, who funded them, and who could take the work further. It holds a sample of Nigerian research from OpenAlex, so no match does not prove a study is new. Its duplication scan compares the titles and abstracts of TETFund-funded studies and reports very similar studies carried out by different teams.
+NGKI helps answer practical questions before research money is spent: which earlier Nigerian studies are closest to a planned one, who did them, who funded them, and who could take the work further. It holds a sample of Nigerian research from OpenAlex, so no match does not prove a study is new. Its duplication scan compares the titles and abstracts of studies credited to Nigerian research funders and reports very similar studies by different teams, including pairs credited to different funders.
 
 NGKI is an independent project and is not affiliated with any government agency.
 
@@ -23,7 +23,7 @@ NGKI is an independent project and is not affiliated with any government agency.
 - **Challenge pages** for ten national challenges, with institutions, funders, and the most-cited and most recent studies.
 - **Record pages** with references, citing works, ORCID iDs and funders.
 - **Funder pages**, including the outputs that acknowledge TETFund.
-- **Duplication scan** of TETFund-funded studies.
+- **Duplication scan** of studies credited to Nigerian research funders.
 
 ## Installation
 
@@ -42,11 +42,21 @@ cd harvest
 export OPENALEX_API_KEY=<key>   # optional, raises the OpenAlex API allowance
 python harvest.py               # download records into harvest/raw/
 python build.py                 # write site/data/works.json, tables.json and meta.json
-python scan.py                  # write site/data/scan.json
+python scan.py                  # write site/data/scan.json and site/data/scan-ids.txt
 
 cd ../site
 python -m http.server 8000      # open http://localhost:8000
 ```
+
+Downloads are cached in `harvest/raw/`. Delete that folder to fetch fresh records.
+
+## Tests
+
+```
+python -m unittest discover -s tests -v
+```
+
+The tests need no network access and run on every pull request. Their cases and expected answers ([`tests/fixtures/`](tests/fixtures)) were written from the method description below, independently of the code.
 
 ## Data
 
@@ -58,14 +68,26 @@ The pipeline runs every night at 02:17 UTC on GitHub Actions ([`refresh.yml`](.g
 
 | Step | Method |
 |---|---|
-| Corpus | OpenAlex works that record TETFund funding and have a Nigerian affiliation |
+| Corpus | OpenAlex works that record funding from a funder based in Nigeria and have a Nigerian affiliation |
 | Filter | English articles, reviews, conference papers, preprints and book chapters with an abstract of at least 50 words |
 | Representation | TF-IDF over title (weighted twice) and abstract, unigrams and bigrams, English stop words removed |
 | Similarity | Cosine similarity across all pairs |
-| Exclusion | Pairs that share an author or an institution |
-| Bands | 0.40 or above: very similar. 0.30 to 0.40: closely related |
+| Exclusion | Pairs from the same team: a shared author, a shared institution, one institution part of the other in OpenAlex's lineage, at any level (for example a university and its teaching hospital), or an identical institution name |
+| Bands | 0.40 or above: very similar. 0.30 to 0.40: closely related. Shown scores are rounded down to two decimals |
+| Funders | A pair is marked as different funders when the two studies share no Nigerian funder |
 
-At release v0.2.0 (26 December 2026) the scan compared 8,183 studies and reported 8 very similar pairs and 85 closely related pairs from different institutions. Similarity scores measure textual overlap; each pair requires review by subject experts.
+The run of 26 December 2026 compared 16,635 studies credited to 39 funders based in Nigeria and reported 9 very similar pairs and 116 closely related pairs from different institutions; 76 of these pairs share no Nigerian funder. Its output and the list of studies compared are archived in [`results/`](results). Release v0.2.0 covered TETFund only (8,183 studies; 8 very similar and 85 closely related pairs). Similarity scores measure textual overlap; each pair requires review by subject experts.
+
+### Reproducing the results
+
+The archived run can be repeated on the same studies:
+
+```
+cd harvest
+python scan.py --ids ../results/scan-2026-12-26-ids.txt
+```
+
+This downloads the 16,635 listed studies from OpenAlex and writes `site/data/scan.json`. Records in OpenAlex change over time, so a later run can differ slightly. The `credited` figure counts only the listed studies on such a rerun (16,635 rather than 20,371). On 26 December 2026 this command reproduced every pair, score, band, funder flag and count in the archive, with scikit-learn 1.5.2 and 1.9.1.
 
 - Salton, G., & Buckley, C. (1988). Term-weighting approaches in automatic text retrieval. *Information Processing & Management*, 24(5), 513-523. https://doi.org/10.1016/0306-4573(88)90021-0
 - Garner, H. R., McIver, L. J., & Waitzkin, M. B. (2013). Research funding: Same work, twice the money? *Nature*, 493, 599-601. https://doi.org/10.1038/493599a
@@ -74,16 +96,20 @@ At release v0.2.0 (26 December 2026) the scan compared 8,183 studies and reporte
 
 ```
 .
-├── .github/workflows/refresh.yml   nightly harvest, build, scan and deploy
+├── .github/workflows/
+│   ├── refresh.yml                 nightly harvest, build, scan and deploy
+│   └── test.yml                    tests on every pull request
 ├── assets/                         README figure
 ├── harvest/
 │   ├── harvest.py                  OpenAlex harvester
 │   ├── build.py                    site data builder
 │   └── scan.py                     duplication scan
+├── results/                        archived scan output and the studies compared
 ├── site/                           static website
 │   ├── index.html
 │   ├── app.js
 │   └── assets/                     styles, Nigerian Design System, Inter
+├── tests/                          tests and fixtures
 ├── ACKNOWLEDGEMENTS
 ├── CITATION.cff
 ├── LICENSE                         AGPL-3.0-or-later (code)

@@ -22,11 +22,12 @@ date-released: 2026-12-26
 abstract: >-
   An open index of Nigerian research that links each study to its authors,
   institutions, funders and national challenges, with a nightly duplication
-  scan of TETFund-funded studies.
+  scan of studies credited to Nigerian research funders.
 keywords:
   - Nigeria
   - research information
   - open science
   - OpenAlex
   - research duplication
+  - research funding
   - TETFund
