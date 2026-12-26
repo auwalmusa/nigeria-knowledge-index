@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use the Nigeria Knowledge Index, please cite it as below."
+title: "Nigeria Knowledge Index"
+type: software
+authors:
+  - family-names: Musa
+    given-names: Auwal
+    orcid: "https://orcid.org/0000-0002-9356-9938"
+repository-code: "https://github.com/auwalmusa/nigeria-knowledge-index"
+url: "https://ngki.org"
+license: AGPL-3.0-or-later
+version: 0.2.0
+date-released: 2026-12-26
+abstract: >-
+  An open index of Nigerian research that links each study to its authors,
+  institutions, funders and national challenges, with a nightly duplication
+  scan of TETFund-funded studies.
+keywords:
+  - Nigeria
+  - research information
+  - open science
+  - OpenAlex
+  - research duplication
+  - TETFund
