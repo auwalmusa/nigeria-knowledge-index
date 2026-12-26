@@ -1,26 +1,23 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (c) 2026 Auwal Musa. See LICENSE.
-"""Duplication scan, version 0.1: which TETFund-funded studies by different teams ask almost the same question?
+"""Duplication scan of TETFund-funded studies.
 
-1. Download every OpenAlex work that records TETFund funding and has a Nigerian institution.
-2. Keep research outputs with an English abstract of at least 50 words.
-3. Weight the words of each title and abstract with TF-IDF and compare every pair by cosine similarity.
-   This is the kind of text comparison Garner and colleagues ran on US grant summaries
-   (Nature 493, 599-601, 2013, https://doi.org/10.1038/493599a); TF-IDF weighting follows
-   Salton and Buckley (1988, https://doi.org/10.1016/0306-4573(88)90021-0).
-4. Leave out pairs that share an author or an institution: these are usually the same team's
-   follow-up work, or versions of one paper. Only different teams count as possible duplication of effort.
-5. Flag pairs at 0.40 or above as "very similar" and 0.30 to 0.40 as "closely related".
-   The cut-offs were set by reading the pairs in each band (December 2026).
+Method:
+    1. Corpus: OpenAlex works that record TETFund funding and have a Nigerian affiliation.
+    2. Filter: English research outputs with an abstract of at least 50 words.
+    3. Similarity: TF-IDF (unigrams and bigrams) over title and abstract, cosine similarity
+       between all pairs (Salton and Buckley, 1988; Garner et al., 2013).
+    4. Exclusion: pairs sharing an author or an institution.
+    5. Bands: similarity >= 0.40 "very similar", 0.30 to 0.40 "closely related".
 
-Writes ../site/data/scan.json. Any failure leaves the rest of the site untouched.
+Output: ../site/data/scan.json
 """
 import datetime, json, os, re, sys, time, urllib.parse, urllib.request
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 BASE = "https://api.openalex.org/works"
-API_KEY = os.environ.get("OPENALEX_API_KEY", "")  # free key, stored as a GitHub secret; never in the code
+API_KEY = os.environ.get("OPENALEX_API_KEY", "")
 FILTER = "funders.id:F4320325463,authorships.institutions.country_code:NG,is_retracted:false,is_paratext:false"
 SELECT = "id,doi,display_name,publication_year,type,language,authorships,abstract_inverted_index"
 KEEP_TYPES = {"article", "review", "conference-paper", "preprint", "book-chapter"}
@@ -36,14 +33,14 @@ def get(params):
         try:
             with urllib.request.urlopen(url, timeout=90) as r:
                 return json.load(r)
-        except Exception as e:  # retry on network hiccups
+        except Exception as e:
             print("retry", attempt, str(e).replace(API_KEY, "***") if API_KEY else e, file=sys.stderr)
             time.sleep(4 * (attempt + 1))
     raise SystemExit("scan: download failed")
 
 
 def download(path="raw/tetfund-all.json"):
-    """Page by publication year (each year stays under OpenAlex's 10,000-result paging limit) and drop repeats."""
+    """Download the corpus, paging per publication year to stay within the API paging limit."""
     if os.path.exists(path):
         return json.load(open(path))
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -76,8 +73,7 @@ def norm(name):
 
 
 def same_place(a, b):
-    """True if two institution name lists overlap, allowing one name to be a shorter form of the other
-    (OpenAlex sometimes holds 'Federal University of Technology' and 'Federal University of Technology Minna')."""
+    """True if two institution name lists overlap, treating a name as matching its own prefix."""
     for x in a:
         for y in b:
             n = min(len(x), len(y))
@@ -101,7 +97,7 @@ def run():
             "url": w.get("doi") or w["id"], "inst": list(dict.fromkeys(ng))[:3],
             "authors": {a["author"]["id"] for a in auths if (a.get("author") or {}).get("id")},
             "inst_ids": set(insts), "inst_names": [norm(n) for n in insts.values() if n],
-            "text": f"{w.get('display_name') or ''}. {w.get('display_name') or ''}. {ab}",  # the title states the question, so it counts twice
+            "text": f"{w.get('display_name') or ''}. {w.get('display_name') or ''}. {ab}",  # title weighted twice
         })
     X = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), min_df=2, max_df=0.5,
                         sublinear_tf=True).fit_transform([r["text"] for r in rows])

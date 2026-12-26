@@ -1,12 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Copyright (c) 2026 Auwal Musa. See LICENSE. */
-/* Nigeria Knowledge Index, version 0.2. Pages use the Nigerian Design System (assets/nds).
-   Four steps: Reuse, Link, Translate, Use.
-   Reuse: data/works.json, records that already exist in OpenAlex (NIRIS, NERD, NAPiD, TETFund and NOTAP later).
-   Link: references, citations, related works, institutions and funders joined by their OpenAlex identifiers.
-   Translate: plain-language summaries (planned; they need editors).
-   Use: one search for studies, researchers, institutions or funders, and "Match a problem",
-   which checks whether Nigeria has already worked on a planned study. */
+/* Nigeria Knowledge Index: client-side search and views over data/*.json. */
 {
 const view = document.getElementById('view');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -42,7 +36,7 @@ function buildIndex() {
   vocab = [...postings.keys()].sort();
 }
 
-function expand(tok) {  // the last word typed can be unfinished: match words that start with it
+function expand(tok) {  // prefix-match the last (possibly incomplete) token
   if (postings.has(tok) || tok.length < 3) return [tok];
   let lo = 0, hi = vocab.length;
   while (lo < hi) { const m = (lo + hi) >> 1; vocab[m] < tok ? lo = m + 1 : hi = m; }
@@ -70,7 +64,7 @@ function score(query, prefix) {
 /* ---------- helpers ---------- */
 const inst = i => T.insts[i] || ['', '', '', ''];
 const funder = i => T.funders[i] || ['', ''];
-let canon = [];  // one entry per institution name: OpenAlex sometimes lists the same institution under two ids
+let canon = [];  // institutions merged by name (OpenAlex can hold duplicate ids)
 const ngInsts = w => [...new Set((w.au || []).flatMap(a => a[2] || []).filter(i => inst(i)[2] === 'NG').map(i => canon[i] ?? i))];
 const authorsShort = w => {
   const names = (w.au || []).map(a => a[0]);
@@ -88,7 +82,7 @@ const instHref = i => '#inst-' + esc((inst(i)[3] || '').toLowerCase());
 const funderHref = i => '#funder-' + esc((funder(i)[1] || '').toLowerCase());
 const short = (s, n = 8) => { const w = String(s || '').split(/\s+/); return w.length > n ? w.slice(0, n).join(' ') + '…' : String(s || ''); };
 
-/* ---------- NDS building blocks (markup from the Nigerian Design System templates) ---------- */
+/* ---------- NDS components ---------- */
 const icon = (name, cls = 'nds-button__icon') => `<svg class="${cls}" aria-hidden="true" focusable="false" width="16" height="16"><use href="#nds-icon-${name}"></use></svg>`;
 const badge = (label, variant = 'neutral', withIcon = '') => withIcon
   ? `<span class="nds-badge nds-badge--standard nds-badge--${variant} nds-badge--with-icon">${icon(withIcon, 'nds-badge__icon')}<span class="nds-badge__label">${esc(label)}</span></span>`
@@ -501,7 +495,7 @@ function matches() {
   </div>`;
 }
 
-/* ---------- duplication scan (data/scan.json, built nightly by harvest/scan.py) ---------- */
+/* ---------- duplication scan (data/scan.json) ---------- */
 let S = null, scanAll = false;
 function study(x) {
   const local = byId.has(x.id);
@@ -666,9 +660,7 @@ async function getJSON(path, onBytes) {
   return JSON.parse(new TextDecoder().decode(all));
 }
 
-async function start(saved) {
-  for (const k of Object.keys(state)) if (saved && k in saved) state[k] = saved[k];
-  window.claude?.hot?.snapshot?.(() => ({...state}));
+async function start() {
   const msg = document.getElementById('loading-text');
   try {
     [M, T] = await Promise.all([getJSON('data/meta.json'), getJSON('data/tables.json')]);
@@ -689,6 +681,5 @@ async function start(saved) {
   route();
 }
 
-const hot = window.claude?.hot;
-hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+start();
 }

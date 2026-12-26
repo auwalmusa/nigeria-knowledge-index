@@ -1,0 +1,22 @@
+Acknowledgements
+
+The Nigeria Knowledge Index uses the following data and software.
+
+OpenAlex
+    Research records. CC0 1.0. https://openalex.org
+    Priem, J., Piwowar, H., & Orr, R. (2022). OpenAlex: A fully-open index of
+    scholarly works, authors, venues, institutions, and concepts. arXiv:2205.01833.
+
+Nigerian Design System
+    Stylesheet and components. MIT License. https://www.design.gov.ng
+    See site/assets/nds/LICENSE.
+
+Inter
+    Typeface by Rasmus Andersson and the Inter Project Authors.
+    SIL Open Font License 1.1. https://github.com/rsms/inter
+    See site/assets/fonts/OFL.txt.
+
+scikit-learn
+    TF-IDF vectorisation for the duplication scan. BSD 3-Clause License.
+    Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python.
+    Journal of Machine Learning Research, 12, 2825-2830.
