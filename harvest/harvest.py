@@ -1,18 +1,16 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (c) 2026 Auwal Musa. See LICENSE.
-"""Record engine, version 0.1: harvest Nigerian research records from OpenAlex.
+"""Harvest Nigerian research records from OpenAlex.
 
-For each national challenge (the ten NigeriaRxiv challenges) it takes the most-cited
-Nigerian works since 2010 and the newest ones, plus works funded by TETFund.
-Challenge records must mention Nigeria in the title or abstract.
-It keeps only the fields the index shows, and writes raw pages to raw/ so the
-build step can run again without new downloads.
+For each of ten national challenges, collects the most-cited works since 2010 and the
+most recent works with a Nigerian affiliation that mention Nigeria in the title or
+abstract, plus works that record TETFund funding. Raw API pages are written to raw/.
 """
 import datetime, json, os, sys, time, urllib.parse, urllib.request
 
 BASE = "https://api.openalex.org/works"
 TODAY = datetime.date.today().isoformat()
-API_KEY = os.environ.get("OPENALEX_API_KEY", "")  # free key, stored as a GitHub secret; never in the code
+API_KEY = os.environ.get("OPENALEX_API_KEY", "")
 NG = "authorships.institutions.country_code:NG"
 COMMON = f"{NG},authors_count:<40,is_retracted:false,is_paratext:false,type:article|review|preprint|book-chapter|dissertation|report"
 SDG = "sustainable_development_goals.id:https://metadata.un.org/sdg/"
@@ -33,7 +31,7 @@ CHALLENGES = [
     ("security-and-peacebuilding", "Security and peacebuilding", "SDG 16",
      {"search": 'insecurity OR terrorism OR banditry OR "Boko Haram" OR kidnapping OR peacebuilding OR "armed conflict" OR "farmer-herder"'}),
 ]
-EXTRA = [("tetfund", {"filter": "funders.id:F4320325463"})]  # Tertiary Education Trust Fund in OpenAlex
+EXTRA = [("tetfund", {"filter": "funders.id:F4320325463"})]  # TETFund
 
 SELECT = ("id,doi,display_name,publication_year,publication_date,type,primary_location,open_access,"
           "cited_by_count,authorships,abstract_inverted_index,keywords,primary_topic,funders,awards,"
@@ -48,7 +46,7 @@ def get(params):
         try:
             with urllib.request.urlopen(url, timeout=60) as r:
                 return json.load(r), url
-        except Exception as e:  # retry on network hiccups
+        except Exception as e:
             print("retry", attempt, str(e).replace(API_KEY, "***") if API_KEY else e, file=sys.stderr)
             time.sleep(3 * (attempt + 1))
     raise SystemExit("failed: " + (url.replace(API_KEY, "***") if API_KEY else url))
@@ -59,7 +57,7 @@ def run():
     plan = []
     for slug, _, _, q in CHALLENGES + [(s, None, None, q) for s, q in EXTRA]:
         f = COMMON + ("," + q["filter"] if "filter" in q else "")
-        if slug != "tetfund":  # challenge pages hold studies about Nigeria, not just with a Nigerian co-author
+        if slug != "tetfund":  # require Nigeria in title or abstract
             f += ",title_and_abstract.search:" + (f"({q['search']}) AND Nigeria" if "search" in q else "Nigeria")
         plan.append((slug, "cited", {"filter": f + ",from_publication_date:2010-01-01", "sort": "cited_by_count:desc"}, 2))
         plan.append((slug, "newest", {"filter": f + f",to_publication_date:{TODAY}", "sort": "publication_date:desc"}, 1))
@@ -74,10 +72,10 @@ def run():
             json.dump(data, open(out, "w"))
             print(slug, kind, page, len(data["results"]), "of", data["meta"]["count"])
             time.sleep(0.3)
-        # true total for the challenge, from the unfiltered-by-date query
+        # total count for the challenge, all years
     for slug, _, _, q in CHALLENGES + [(s, None, None, q) for s, q in EXTRA]:
         f = COMMON + ("," + q["filter"] if "filter" in q else "")
-        if slug != "tetfund":  # challenge pages hold studies about Nigeria, not just with a Nigerian co-author
+        if slug != "tetfund":  # require Nigeria in title or abstract
             f += ",title_and_abstract.search:" + (f"({q['search']}) AND Nigeria" if "search" in q else "Nigeria")
         data, _ = get({"filter": f, "per-page": 1, "select": "id"})
         totals[slug] = data["meta"]["count"]

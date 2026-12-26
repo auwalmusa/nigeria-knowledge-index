@@ -1,12 +1,10 @@
 name: Refresh the index
 
-# Every night, and whenever main changes: download fresh records from OpenAlex, rebuild the data files,
-# and publish the site on GitHub Pages. It can also be run by hand from the Actions tab.
 on:
   schedule:
-    - cron: "17 2 * * *"   # 02:17 UTC, 03:17 in Nigeria
+    - cron: "17 2 * * *"
   push:
-    branches: [main]       # publish as soon as a change is merged
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -41,15 +39,13 @@ jobs:
         working-directory: harvest
         run: python build.py
 
-      # The duplication scan is extra: if it fails, the rest of the site still publishes
-      # and the scan page says it is not available tonight.
       - name: Run the duplication scan
         continue-on-error: true
         working-directory: harvest
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: |
-          pip install --quiet scikit-learn==1.5.2
+          pip install --quiet -r ../requirements.txt
           python scan.py
 
       - name: Check the data before publishing

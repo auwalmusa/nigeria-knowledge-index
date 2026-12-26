@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Copyright (c) 2026 Auwal Musa. See LICENSE. */
-/* Nigeria Knowledge Index: page layout on top of the Nigerian Design System stylesheet (assets/nds/nds.min.css).
-   Uses NDS tokens only: no colours, font sizes or spacing of its own. */
+/* Nigeria Knowledge Index layout. Built on NDS tokens (assets/nds/nds.min.css). */
 
-/* Inter, served from this site (NDS: never from Google Fonts). Latin and Latin Extended subsets, weights 400, 500, 600. */
+/* Inter (self-hosted): Latin and Latin Extended, weights 400, 500, 600 */
 @font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -15,11 +14,11 @@ html{scroll-padding-top:var(--nds-spacing-300)}
 body{overflow-x:clip}
 *{min-width:0}
 
-/* Skip link: hidden until it has focus */
+/* Skip link */
 .nds-skip-link{position:absolute;left:var(--nds-spacing-200);top:calc(-1 * var(--nds-spacing-1000));z-index:10;padding:var(--nds-spacing-150) var(--nds-spacing-200);background:var(--nds-color-surface-canvas);color:var(--nds-color-text-link);font-size:var(--nds-typography-label-large-size);font-weight:var(--nds-typography-label-large-weight);line-height:var(--nds-typography-label-large-line-height);border-radius:var(--nds-radius-100)}
 .nds-skip-link:focus{top:var(--nds-spacing-200)}
 
-/* Masthead: this site has no coat of arms (it is not a government service), so a plain mark sits where it would be */
+/* Masthead */
 .nki-mark{display:block;flex-shrink:0;width:var(--nds-spacing-600);height:var(--nds-spacing-600);color:var(--nds-color-action-primary-default)}
 .nds-lockup--mobile .nki-mark{width:var(--nds-spacing-500);height:var(--nds-spacing-500)}
 .nki-lockup .nds-lockup__name{font-weight:var(--nds-typography-title-large-weight)}
@@ -81,7 +80,7 @@ main a:not([class]):hover{color:var(--nds-color-action-primary-hover)}
 .nki-empty{margin:var(--nds-spacing-200) 0;color:var(--nds-color-text-secondary)}
 .nki-more{margin-top:var(--nds-spacing-200)}
 
-/* Bars: studies about Nigeria per challenge */
+/* Challenge bars */
 .nki-bars{list-style:none;margin:var(--nds-spacing-200) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--nds-spacing-200)}
 .nki-bars__row{display:flex;justify-content:space-between;gap:var(--nds-spacing-100);font-size:var(--nds-typography-body-small-size);line-height:var(--nds-typography-body-small-line-height)}
 .nki-bars__row a{color:var(--nds-color-text-link);font-weight:var(--nds-typography-body-small-emphasized-weight)}
@@ -89,10 +88,10 @@ main a:not([class]):hover{color:var(--nds-color-action-primary-hover)}
 .nki-bar{display:block;height:var(--nds-spacing-100);margin-top:var(--nds-spacing-050);border-radius:var(--nds-radius-025);background:var(--nds-color-surface-muted);overflow:hidden}
 .nki-bar i{display:block;height:100%;background:var(--nds-color-action-primary-default)}
 
-/* Key figures sit in a bordered band */
+/* Key figures */
 .nki-figures{margin-top:var(--nds-spacing-300);padding:var(--nds-spacing-300) 0;border-block:var(--nds-border-width-thin) solid var(--nds-color-border-divider)}
 
-/* Tables: long names wrap */
+/* Tables */
 .nki-table .nds-data-table__table{table-layout:auto}
 .nki-table tbody th,.nki-table tbody td{white-space:normal;font-size:var(--nds-typography-body-small-size);line-height:var(--nds-typography-body-small-line-height)}
 .nki-table tbody th[scope=row] a{color:var(--nds-color-text-link);font-weight:var(--nds-typography-body-small-emphasized-weight)}
@@ -124,7 +123,7 @@ main a:not([class]):hover{color:var(--nds-color-action-primary-hover)}
 @media (prefers-reduced-motion:no-preference){.nki-loading svg{animation:nki-spin 1s linear infinite}}
 @keyframes nki-spin{to{transform:rotate(360deg)}}
 
-/* Home: a search-first front page, like a search engine or SciELO's portal */
+/* Home */
 .nki-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--nds-spacing-500) 0 var(--nds-spacing-600)}
 .nki-hero__mark{display:block;width:var(--nds-spacing-800);height:var(--nds-spacing-800);color:var(--nds-color-action-primary-default);margin-bottom:var(--nds-spacing-200)}
 .nki-hero__title{margin:0;font-size:var(--nds-typography-display-small-size);font-weight:var(--nds-typography-display-small-weight);line-height:var(--nds-typography-display-small-line-height);letter-spacing:var(--nds-typography-display-small-letter-spacing)}
@@ -135,7 +134,7 @@ main a:not([class]):hover{color:var(--nds-color-action-primary-hover)}
 .nki-modes .nds-tabs__panel:focus-visible{outline:var(--nds-border-width-thick) solid var(--nds-color-border-focus);outline-offset:var(--nds-spacing-050)}
 .nki-hero .nki-try{justify-content:center}
 
-/* The search bar: what to search for, the words, and the button in one row */
+/* Search bar */
 .nki-bigsearch{display:flex;align-items:stretch;width:100%;min-height:var(--nds-spacing-800);border:var(--nds-border-width-thick) solid var(--nds-color-border-strong);border-radius:var(--nds-radius-200);background:var(--nds-color-surface-canvas);overflow:hidden}
 .nki-bigsearch:focus-within{border-color:var(--nds-color-border-focus);outline:var(--nds-border-width-thin) solid var(--nds-color-border-focus)}
 .nki-bigsearch--compact{min-height:var(--nds-spacing-600)}
@@ -162,7 +161,7 @@ main a:not([class]):hover{color:var(--nds-color-action-primary-hover)}
 .nki-filters{margin-top:var(--nds-spacing-200)}
 .nki-filters[hidden]{display:none}
 
-/* Home sections below the search */
+/* Home sections */
 .nki-section{padding-top:var(--nds-layout-block-gap);margin-top:var(--nds-layout-block-gap);border-top:var(--nds-border-width-thin) solid var(--nds-color-border-divider)}
 .nki-uses{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--nds-spacing-300);margin-top:var(--nds-spacing-200)}
 @media (min-width:768px){.nki-uses{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -188,7 +187,7 @@ main a:not([class]):hover{color:var(--nds-color-action-primary-hover)}
 .nki-step p{flex:1;margin:0;color:var(--nds-color-text-secondary);font-size:var(--nds-typography-body-small-size);line-height:var(--nds-typography-body-small-line-height)}
 .nki-step__n{color:var(--nds-color-text-secondary);font-size:var(--nds-typography-utility-overline-size);font-weight:var(--nds-typography-utility-overline-weight);line-height:var(--nds-typography-utility-overline-line-height);letter-spacing:var(--nds-typography-utility-overline-letter-spacing);text-transform:uppercase}
 
-/* Results page: compact search on top, facets beside the list */
+/* Results and facets */
 .nki-topbar{max-width:60rem}
 .nki-facets{list-style:none;margin:var(--nds-spacing-100) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--nds-spacing-025)}
 .nki-facet{display:flex;justify-content:space-between;gap:var(--nds-spacing-200);width:100%;margin:0;padding:var(--nds-spacing-100) var(--nds-spacing-150);border:0;border-radius:var(--nds-radius-050);background:none;color:var(--nds-color-text-link);font-family:inherit;font-size:var(--nds-typography-body-small-size);line-height:var(--nds-typography-body-small-line-height);text-align:left;cursor:pointer}
@@ -198,7 +197,7 @@ main a:not([class]):hover{color:var(--nds-color-action-primary-hover)}
 .nki-facet--on{background:var(--nds-color-action-primary-subtle);font-weight:var(--nds-typography-body-small-emphasized-weight)}
 .nki-match .nki-hint{margin-top:var(--nds-spacing-150)}
 
-/* Duplication scan: pairs of very similar studies */
+/* Duplication scan */
 .nki-pairs{list-style:none;margin:var(--nds-spacing-100) 0 var(--nds-spacing-200);padding:0}
 .nki-pair{padding:var(--nds-spacing-200) 0;border-bottom:var(--nds-border-width-thin) solid var(--nds-color-border-divider)}
 .nki-pair:last-child{border-bottom:0}

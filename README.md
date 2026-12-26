@@ -1,85 +1,118 @@
 # Nigeria Knowledge Index
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25665293.svg)](https://doi.org/10.5281/zenodo.25665293)
+An open index of Nigerian research: who did the work, who funded it, and whether it has been done before.
 
-Find Nigerian research, the people behind it and who paid for it, and check whether a study has already been done before you start. A concept from [NigeriaRxiv](https://ngrxiv.org). It is a prototype, not a government service, and no public body has endorsed it.
+[Auwal Musa](https://orcid.org/0000-0002-9356-9938)
 
-**Live site:** https://ngki.org (also at https://auwalmusa.github.io/nigeria-knowledge-index/)
+[[Website](https://ngki.org)] [[Duplication scan](https://ngki.org/#scan)] [[DOI](https://doi.org/10.5281/zenodo.25665293)] [[BibTeX](#citation)]
 
-## What it is for
+[![Nigeria Knowledge Index](assets/ngki.png)](assets/ngki.png)
 
-Nigeria now stores its research: NERD holds the country's academic records and NAPiD indexes its journals. The index is designed to put those records to use by linking them, not to replace or copy them.
+## Introduction
 
-- **Researchers and supervisors:** check whether Nigeria has already done or funded a study before it starts, and find partners in other universities.
-- **Funders such as TETFund:** see what each grant produced, and (planned) which projects are ready for their next stage on the TRL 1 to 9 scale.
-- **Entrepreneurs and industry:** find the research, experts and institutions behind an idea.
-- **Policy makers:** see who works on each national challenge, and where the gaps are.
+The Nigeria Knowledge Index (NGKI) links Nigerian research outputs to their authors, institutions, funders and national development challenges. It is built from open bibliographic records in OpenAlex, refreshed every night, and served as a static website at [ngki.org](https://ngki.org).
 
-## What the site does today
+NGKI answers practical questions before research money is spent: has this study already been done in Nigeria, who did it, who funded it, and who could take it further. Its duplication scan compares the titles and abstracts of TETFund-funded studies and reports very similar studies carried out by different teams.
 
-- **One search box** for studies, researchers, institutions or funders, with optional filters (national challenge, year, free to read) and a "Narrow by challenge" list beside the results.
-- **Match a problem:** describe a planned study in plain words and get the closest Nigerian studies and the researchers and institutions behind them.
-- **Challenge pages** show the Nigerian institutions working on each of ten national challenges, who funds them, and the most-cited and newest studies.
-- **Record pages** link each study to the studies it cites and that cite it, its authors' ORCID iDs and its funders.
-- **Funders** shows what each funder, including TETFund, has paid for.
-- **Duplication scan** (`#scan`, built nightly by `harvest/scan.py`) compares the titles and abstracts of every study that records TETFund funding and lists very similar studies by different teams. It is automatic and needs expert review; see the page for its method and limits.
+NGKI is an independent project and is not affiliated with any government agency.
 
-## How it works
+## Features
 
-Four steps: **Reuse, Link, Translate, Use**. The index collects nothing new; it reuses records that already exist.
+- **Search** across studies, researchers, institutions and funders, with filters by national challenge, year and open access.
+- **Match a problem**: describe a planned study in one sentence and retrieve the closest Nigerian studies and the teams behind them.
+- **Challenge pages** for ten national challenges, with institutions, funders, and the most-cited and most recent studies.
+- **Record pages** with references, citing works, ORCID iDs and funders.
+- **Funder pages**, including the outputs that acknowledge TETFund.
+- **Duplication scan** of TETFund-funded studies.
 
-| Step | In this repository | Status |
-|---|---|---|
-| Reuse | `harvest/harvest.py` downloads records from [OpenAlex](https://openalex.org) | OpenAlex connected; NIRIS, NERD and NAPiD, TETFund grants, NOTAP patents and NigeriaRxiv not yet |
-| Link | `harvest/build.py` joins records by OpenAlex identifiers (studies, institutions, funders) | Working |
-| Translate | Plain-language summaries | Planned: needs editors |
-| Use | `site/` is the website: search, Match a problem, challenge, record and funder pages | Working |
+## Installation
 
-Every night, and whenever `main` changes, `.github/workflows/refresh.yml` runs the two scripts and publishes `site/` on GitHub Pages.
-
-The pages use the [Nigerian Design System](https://www.design.gov.ng) stylesheet (`site/assets/nds/`, MIT licence) and Inter served from `site/assets/fonts/` (SIL Open Font License 1.1). The site is a concept, not a government service, so it carries no coat of arms and no official-website banner.
-
-## Which records it holds
-
-For each of ten national challenges (the NigeriaRxiv challenges), the most-cited studies since 2010 and the newest ones, plus studies that record TETFund funding. Each study has an author at a Nigerian institution, mentions Nigeria in its title or abstract, and has fewer than 40 authors. Challenges are tagged automatically from OpenAlex's Sustainable Development Goal labels or from keywords, so some studies sit under the wrong challenge.
-
-## Sources
-
-| Source | Status |
-|---|---|
-| OpenAlex | Connected |
-| NigeriaRxiv | Ready to connect through its OAI-PMH feed once the pilot opens |
-| NIRIS (NgREN), NERD and NAPiD, TETFund grant awards, NOTAP | Not connected yet: each needs its owner's agreement |
-
-## Running it yourself
-
-```bash
-cd harvest
-python harvest.py      # set OPENALEX_API_KEY first for the higher free allowance
-python build.py
-cd ../site && python -m http.server 8000   # then open http://localhost:8000
+```
+git clone https://github.com/auwalmusa/nigeria-knowledge-index.git
+cd nigeria-knowledge-index
+python -m pip install -r requirements.txt
 ```
 
-The OpenAlex key lives only in the repository's secrets (`OPENALEX_API_KEY`), never in the code.
+Python 3.12 is used in continuous integration. The harvest and build scripts use the standard library only; the duplication scan requires scikit-learn.
+
+## Usage
+
+```
+cd harvest
+export OPENALEX_API_KEY=<key>   # optional, raises the OpenAlex API allowance
+python harvest.py               # download records into harvest/raw/
+python build.py                 # write site/data/works.json, tables.json and meta.json
+python scan.py                  # write site/data/scan.json
+
+cd ../site
+python -m http.server 8000      # open http://localhost:8000
+```
 
 ## Data
 
-Records come from OpenAlex, which releases its data under CC0.
+Records are retrieved from the [OpenAlex](https://openalex.org) API. For each of ten national challenges, NGKI collects the most-cited works published since 2010 and the most recent works that have a Nigerian affiliation and mention Nigeria in the title or abstract, together with works that record TETFund funding. Works with 40 or more authors are excluded. Challenges are assigned from OpenAlex Sustainable Development Goal labels and keyword rules.
 
-## How to cite
+The pipeline runs every night at 02:17 UTC on GitHub Actions ([`refresh.yml`](.github/workflows/refresh.yml)) and deploys `site/` to GitHub Pages.
 
-Musa, A. (2026). *Nigeria Knowledge Index* (Version v0.2.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25665294
+## Duplication scan
 
-To cite all versions, use https://doi.org/10.5281/zenodo.25665293. Each GitHub release is archived on Zenodo with its own DOI and copied to Software Heritage.
+| Step | Method |
+|---|---|
+| Corpus | OpenAlex works that record TETFund funding and have a Nigerian affiliation |
+| Filter | English articles, reviews, conference papers, preprints and book chapters with an abstract of at least 50 words |
+| Representation | TF-IDF over title (weighted twice) and abstract, unigrams and bigrams, English stop words removed |
+| Similarity | Cosine similarity across all pairs |
+| Exclusion | Pairs that share an author or an institution |
+| Bands | 0.40 or above: very similar. 0.30 to 0.40: closely related |
 
-## Licence
+At release v0.2.0 (26 December 2026) the scan compared 8,183 studies and reported 8 very similar pairs and 85 closely related pairs from different institutions. Similarity scores measure textual overlap; each pair requires review by subject experts.
 
-Copyright (c) 2026 Auwal Musa.
+- Salton, G., & Buckley, C. (1988). Term-weighting approaches in automatic text retrieval. *Information Processing & Management*, 24(5), 513-523. https://doi.org/10.1016/0306-4573(88)90021-0
+- Garner, H. R., McIver, L. J., & Waitzkin, M. B. (2013). Research funding: Same work, twice the money? *Nature*, 493, 599-601. https://doi.org/10.1038/493599a
 
-| What | Licence | What it means |
-|---|---|---|
-| Code (`harvest/`, `site/app.js`, `site/index.html`, `site/assets/site.css`, `.github/`) | [GNU AGPL v3.0 or later](LICENSE) | Anyone may use, study and change the code. Anyone who runs a changed version as a website or service must publish their full source code under the same licence and keep the copyright notices. |
-| Content the project creates (page text, the duplication scan results, the national challenge groupings and other curation) | [CC BY 4.0](LICENSE-CONTENT) | Free to reuse with credit: "Nigeria Knowledge Index (https://ngki.org), Auwal Musa". |
-| Research records from OpenAlex | CC0 | Free for anyone, as OpenAlex publishes them. |
-| Nigerian Design System stylesheet | [MIT](site/assets/nds/LICENSE) | |
-| Inter font | [SIL OFL 1.1](site/assets/fonts/OFL.txt) | |
+## Repository structure
+
+```
+.
+├── .github/workflows/refresh.yml   nightly harvest, build, scan and deploy
+├── assets/                         README figure
+├── harvest/
+│   ├── harvest.py                  OpenAlex harvester
+│   ├── build.py                    site data builder
+│   └── scan.py                     duplication scan
+├── site/                           static website
+│   ├── index.html
+│   ├── app.js
+│   └── assets/                     styles, Nigerian Design System, Inter
+├── ACKNOWLEDGEMENTS
+├── CITATION.cff
+├── LICENSE                         AGPL-3.0-or-later (code)
+├── LICENSE-CONTENT                 CC BY 4.0 (content)
+└── requirements.txt
+```
+
+## Citation
+
+```
+@software{musa2026ngki,
+  author    = {Musa, Auwal},
+  title     = {Nigeria Knowledge Index},
+  year      = {2026},
+  version   = {v0.2.0},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25665294},
+  url       = {https://doi.org/10.5281/zenodo.25665294}
+}
+```
+
+To cite all versions, use [10.5281/zenodo.25665293](https://doi.org/10.5281/zenodo.25665293).
+
+## Acknowledgements
+
+NGKI builds on open data and open-source software. See [ACKNOWLEDGEMENTS](ACKNOWLEDGEMENTS).
+
+## License
+
+The code is released under the [GNU Affero General Public License v3.0 or later](LICENSE). Content created by the project, including scan results and challenge groupings, is released under [CC BY 4.0](LICENSE-CONTENT). Research records from OpenAlex are CC0.
+
+Copyright © 2026 Auwal Musa.

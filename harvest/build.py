@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (c) 2026 Auwal Musa. See LICENSE.
-"""Turn the raw OpenAlex pages into the index's own data files (Record and Link engines).
+"""Build the site data files from the harvested OpenAlex pages.
 
-Writes ../site/data/works.json (one record per line), ../site/data/tables.json
-(institutions, funders) and ../site/data/meta.json (challenges and totals).
-Only the fields the page shows are kept.
+Outputs (in ../site/data):
+    works.json   one record per line
+    tables.json  institutions and funders
+    meta.json    challenges and totals
 """
 import glob, json, os, re
 
