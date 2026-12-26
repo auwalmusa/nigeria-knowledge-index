@@ -35,7 +35,7 @@ Four steps: **Reuse, Link, Translate, Use**. The index collects nothing new; it 
 
 Every night, and whenever `main` changes, `.github/workflows/refresh.yml` runs the two scripts and publishes `site/` on GitHub Pages.
 
-The pages use the [Nigerian Design System](https://www.design.gov.ng) stylesheet (`site/assets/nds/`, MIT licence) and Inter served from `site/assets/fonts/`. The site is a concept, not a government service, so it carries no coat of arms and no official-website banner.
+The pages use the [Nigerian Design System](https://www.design.gov.ng) stylesheet (`site/assets/nds/`, MIT licence) and Inter served from `site/assets/fonts/` (SIL Open Font License 1.1). The site is a concept, not a government service, so it carries no coat of arms and no official-website banner.
 
 ## Which records it holds
 
@@ -63,3 +63,15 @@ The OpenAlex key lives only in the repository's secrets (`OPENALEX_API_KEY`), ne
 ## Data
 
 Records come from OpenAlex, which releases its data under CC0.
+
+## Licence
+
+Copyright (c) 2026 Auwal Musa.
+
+| What | Licence | What it means |
+|---|---|---|
+| Code (`harvest/`, `site/app.js`, `site/index.html`, `site/assets/site.css`, `.github/`) | [GNU AGPL v3.0 or later](LICENSE) | Anyone may use, study and change the code. Anyone who runs a changed version as a website or service must publish their full source code under the same licence and keep the copyright notices. |
+| Content the project creates (page text, the duplication scan results, the national challenge groupings and other curation) | [CC BY 4.0](LICENSE-CONTENT) | Free to reuse with credit: "Nigeria Knowledge Index (https://ngki.org), Auwal Musa". |
+| Research records from OpenAlex | CC0 | Free for anyone, as OpenAlex publishes them. |
+| Nigerian Design System stylesheet | [MIT](site/assets/nds/LICENSE) | |
+| Inter font | [SIL OFL 1.1](site/assets/fonts/OFL.txt) | |

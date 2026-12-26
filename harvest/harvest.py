@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Auwal Musa. See LICENSE.
 """Record engine, version 0.1: harvest Nigerian research records from OpenAlex.
 
 For each national challenge (the ten NigeriaRxiv challenges) it takes the most-cited

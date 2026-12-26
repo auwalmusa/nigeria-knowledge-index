@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Auwal Musa. See LICENSE.
 """Turn the raw OpenAlex pages into the index's own data files (Record and Link engines).
 
 Writes ../site/data/works.json (one record per line), ../site/data/tables.json
