@@ -20,6 +20,7 @@ Nigeria now stores its research: NERD holds the country's academic records and N
 - **Challenge pages** show the Nigerian institutions working on each of ten national challenges, who funds them, and the most-cited and newest studies.
 - **Record pages** link each study to the studies it cites and that cite it, its authors' ORCID iDs and its funders.
 - **Funders** shows what each funder, including TETFund, has paid for.
+- **Duplication scan** (`#scan`, built nightly by `harvest/scan.py`) compares the titles and abstracts of every study that records TETFund funding and lists very similar studies by different teams. It is automatic and needs expert review; see the page for its method and limits.
 
 ## How it works
 

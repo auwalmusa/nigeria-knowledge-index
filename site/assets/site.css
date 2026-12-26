@@ -195,3 +195,16 @@ main a:not([class]):hover{color:var(--nds-color-action-primary-hover)}
 .nki-facet span:last-child{color:var(--nds-color-text-secondary);font-variant-numeric:tabular-nums}
 .nki-facet--on{background:var(--nds-color-action-primary-subtle);font-weight:var(--nds-typography-body-small-emphasized-weight)}
 .nki-match .nki-hint{margin-top:var(--nds-spacing-150)}
+
+/* Duplication scan: pairs of very similar studies */
+.nki-pairs{list-style:none;margin:var(--nds-spacing-100) 0 var(--nds-spacing-200);padding:0}
+.nki-pair{padding:var(--nds-spacing-200) 0;border-bottom:var(--nds-border-width-thin) solid var(--nds-color-border-divider)}
+.nki-pair:last-child{border-bottom:0}
+.nki-pair__head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--nds-spacing-150)}
+.nki-pair__head .nki-meta{margin:0}
+.nki-pair__studies{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--nds-spacing-150);margin-top:var(--nds-spacing-150)}
+@media (min-width:768px){.nki-pair__studies{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nki-pair__study{padding:var(--nds-spacing-150) var(--nds-spacing-200);border-left:var(--nds-border-width-thick) solid var(--nds-color-border-subtle);background:var(--nds-color-surface-subtle)}
+.nki-pair__title{margin:0;font-size:var(--nds-typography-body-medium-emphasized-size);font-weight:var(--nds-typography-body-medium-emphasized-weight);line-height:var(--nds-typography-body-medium-emphasized-line-height);overflow-wrap:anywhere}
+.nki-pair__title a{color:var(--nds-color-text-link);text-decoration:underline;text-decoration-thickness:var(--nds-border-width-thin);text-underline-offset:var(--nds-spacing-050)}
+.nki-pair__title a:hover{color:var(--nds-color-action-primary-hover);text-decoration-thickness:var(--nds-border-width-thick)}
