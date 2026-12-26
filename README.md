@@ -1,6 +1,6 @@
 # Nigeria Knowledge Index
 
-An open index of Nigerian research: who did the work, who funded it, and whether it has been done before.
+An open index that turns Nigerian research into results: find the closest earlier studies, the experts and partners behind them, and help funders and entrepreneurs take proven work further.
 
 [Auwal Musa](https://orcid.org/0000-0002-9356-9938)
 
@@ -12,7 +12,7 @@ An open index of Nigerian research: who did the work, who funded it, and whether
 
 The Nigeria Knowledge Index (NGKI) links Nigerian research outputs to their authors, institutions, funders and national development challenges. It is built from open bibliographic records in OpenAlex, refreshed every night, and served as a static website at [ngki.org](https://ngki.org).
 
-NGKI answers practical questions before research money is spent: has this study already been done in Nigeria, who did it, who funded it, and who could take it further. Its duplication scan compares the titles and abstracts of TETFund-funded studies and reports very similar studies carried out by different teams.
+NGKI helps answer practical questions before research money is spent: which earlier Nigerian studies are closest to a planned one, who did them, who funded them, and who could take the work further. It holds a sample of Nigerian research from OpenAlex, so no match does not prove a study is new. Its duplication scan compares the titles and abstracts of TETFund-funded studies and reports very similar studies carried out by different teams.
 
 NGKI is an independent project and is not affiliated with any government agency.
 
