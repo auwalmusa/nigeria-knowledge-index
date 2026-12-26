@@ -180,7 +180,7 @@ function hero() {
           <input class="nki-bigsearch__input" type="search" id="hm" autocomplete="off" enterkeyhint="go" placeholder="${esc(matchHint())}" value="${esc(state.match)}">
           <button type="submit" class="nds-button nds-button--primary nds-button--md nki-bigsearch__go">${icon('search')}<span class="nki-bigsearch__label">Check</span></button>
         </form>
-        <p class="nki-under nki-under__facts">Has Nigeria already done this? See the closest studies and the people behind them, before you start or fund it.</p>
+        <p class="nki-under nki-under__facts">Look for earlier Nigerian work: see the closest studies in this index and the people behind them, before you start or fund a study.</p>
       </div>
     </div>
   </section>`;
@@ -193,7 +193,7 @@ function homeBelow() {
   <section class="nki-section" aria-labelledby="uses-h">
     <h2 class="nki-h2" id="uses-h">What you can do</h2>
     <div class="nki-uses">
-      <a class="nki-use" href="#match"><span class="nki-use__k">Researchers</span><span class="nki-use__t">Check before you start</span><span class="nki-use__x">Describe a planned study and see whether Nigeria has already done it, and who did.</span></a>
+      <a class="nki-use" href="#match"><span class="nki-use__k">Researchers</span><span class="nki-use__t">Look before you start</span><span class="nki-use__x">Describe a planned study and see the closest earlier Nigerian studies in this index, and who did them.</span></a>
       <a class="nki-use" href="#funder-f4320325463"><span class="nki-use__k">Funders</span><span class="nki-use__t">See what TETFund paid for</span><span class="nki-use__x">${fmt(tot.tetfund)} studies with a Nigerian author record TETFund funding in OpenAlex.</span></a>
       <a class="nki-use" href="#home" data-scope="researchers"><span class="nki-use__k">Entrepreneurs</span><span class="nki-use__t">Find the experts</span><span class="nki-use__x">Search a topic and get the Nigerian researchers and institutions who work on it.</span></a>
     </div>
@@ -457,7 +457,7 @@ function match() {
   setTitle('Match a problem');
   view.innerHTML = `
   <p class="nki-overline">Match a problem</p>
-  <h1 class="nki-h1">Has Nigeria already done this?</h1>
+  <h1 class="nki-h1">Find the closest earlier studies</h1>
   <p class="nki-lead">Describe the study you plan, or the problem you want solved, in plain words. The index finds the closest Nigerian studies and the institutions and researchers behind them, so you can build on the work or team up instead of repeating it.</p>
   <form id="mform" class="nki-match">
     <div class="nds-textarea">
@@ -466,7 +466,7 @@ function match() {
       <p class="nds-textarea__hint" id="mq-hint">One or two sentences. For example: cut tomato losses between farm and market.</p>
     </div>
     <div class="nki-actions" style="margin-bottom:0"><button class="nds-button nds-button--primary nds-button--md" type="submit">Check</button></div>
-    <p class="nki-hint">Today it searches the OpenAlex records and matches words; theses from NERD and NAPiD, TETFund grants and NOTAP patents join once their owners connect them.</p>
+    <p class="nki-hint">It searches the ${fmt(W.length)} records in this index, a sample of the ${fmt(M.openalexNigeria)} Nigerian works in OpenAlex. It matches words, not meaning. No match does not mean the study has not been done. Theses from NERD and NAPiD, TETFund grants and NOTAP patents join once their owners connect them.</p>
   </form>
   ${tryButtons('data-mx', ['Cut tomato losses between farm and market', 'Keep rural health centres powered at night', 'A cheap test for aflatoxin in stored maize'])}
   <div id="mres" aria-live="polite"></div>`;
@@ -482,10 +482,13 @@ function matches() {
   if (!tokens(state.match).length) { box.innerHTML = ''; return; }
   const s = score(state.match, false);
   const top = W.map((_, i) => i).filter(i => s[i] > 0).sort((a, b) => s[b] - s[a]).slice(0, 40).map(i => W[i]);
-  if (!top.length) { box.innerHTML = '<p class="nki-empty">No studies in this version share those words. Try simpler words.</p>'; return; }
+  const scholar = `<a href="${esc('https://scholar.google.com/scholar?q=' + encodeURIComponent(state.match + ' Nigeria'))}">Google Scholar<span class="nds-sr-only"> (opens another site)</span></a>`;
+  if (!top.length) { box.innerHTML = `<p class="nki-empty">None of the ${fmt(W.length)} studies in this index share those words. That does not show Nigeria has not studied it. Try simpler words, or search ${scholar}.</p>`; return; }
+  const share = M.openalexNigeria ? (100 * W.length / M.openalexNigeria).toFixed(2) : '';
   const ng = counts(top, w => ngInsts(w));
   const ppl = people(top).slice(0, 10);
   box.innerHTML = `
+  <p class="nki-hint nki-coverage">Searched ${fmt(W.length)} of ${fmt(M.openalexNigeria)} Nigerian works in OpenAlex${share ? ` (${share}%)` : ''}. Before you decide a study is new, also search ${scholar} for these words.</p>
   <div class="nki-grid">
     ${panel('Closest Nigerian studies', list(top.slice(0, 12)), 'Read these first: if one already answers your question, build on it.')}
     <div class="nki-stack">
@@ -520,10 +523,11 @@ async function scanView() {
   view.innerHTML = `
   ${crumbs([['#funders', 'Funders']], 'Duplication scan')}
   <p class="nki-overline">Duplication scan · version 0.1</p>
-  <h1 class="nki-h1">Is Nigeria paying for the same study twice?</h1>
-  <p class="nki-lead">This scan compares the title and abstract of every study that records TETFund funding, to find studies by different teams that are very similar. A second study in another place can be useful. But teams that knew of each other could have worked together, shared data or built on each other’s results.</p>
+  <h1 class="nki-h1">Similar funded studies by different teams</h1>
+  <p class="nki-lead">This scan compares the titles and abstracts of studies that record TETFund funding, and lists pairs by different teams that use very similar words. Similar is not the same: repeating a study in another place can be good science. Each pair is a prompt for experts to look, not a finding of wrongdoing.</p>
   ${figures([[fmt(S.scanned), 'TETFund-funded studies compared'], [fmt(S.counts.very), 'pairs from different institutions are very similar'], [fmt(S.counts.related), 'more pairs are closely related']], `Source: OpenAlex, ${esc(niceDate(S.run))}. Automatic scan, not yet checked by subject experts.`)}
-  ${panel('Very similar, different teams', very.length ? `<ul class="nki-pairs">${very.map(pairItem).join('')}</ul>` : '<p class="nki-empty">No pairs at this level tonight.</p>', `Score ${S.cutoffs.very.toFixed(2)} or above. A first reading found that most of these pairs study the same question in a different place.`)}
+  <p class="nki-hint">Are you an author of a study listed here? Email <a href="mailto:auwal@auwalmusa.com">auwal@auwalmusa.com</a> to add context or ask for a correction.</p>
+  ${panel('Very similar, different teams', very.length ? `<ul class="nki-pairs">${very.map(pairItem).join('')}</ul>` : '<p class="nki-empty">No pairs at this level tonight.</p>', `Score ${S.cutoffs.very.toFixed(2)} or above. Automatic scan, not yet reviewed by subject experts.`)}
   <div class="nki-block">${panel('Closely related, different teams', rel.length ? `<ul class="nki-pairs">${relShown.map(pairItem).join('')}</ul>${rel.length > 10 ? `<button type="button" class="nds-button nds-button--secondary nds-button--md" id="scan-more">${scanAll ? 'Show fewer' : `Show all ${fmt(rel.length)}`}</button>` : ''}` : '<p class="nki-empty">No pairs at this level tonight.</p>', `Score ${S.cutoffs.related.toFixed(2)} to ${S.cutoffs.very.toFixed(2)}: related topics or methods, worth a look.`)}</div>
   <div class="nki-two">
     ${panel('How the scan works', `<ol class="nki-list">
@@ -561,8 +565,8 @@ function sources() {
   ${steps()}
   <div class="nki-two">
     ${panel('What it is for', `<ul class="nki-list">
-      <li><b>Researchers and supervisors:</b> check whether Nigeria has already done or funded a study before it starts, and find partners in other universities.</li>
-      <li><b>Funders such as TETFund:</b> see what each grant produced, spot <a href="#scan">very similar funded studies</a>, and see which projects are ready for their next stage on the TRL 1 to 9 scale (planned).</li>
+      <li><b>Researchers and supervisors:</b> see the closest earlier Nigerian studies before a study starts, and find partners in other universities.</li>
+      <li><b>Funders such as TETFund:</b> see the studies that credit them and spot <a href="#scan">similar funded studies</a>; once award lists are connected, see what each grant produced and which projects are ready for their next stage on the TRL 1 to 9 scale (planned).</li>
       <li><b>Entrepreneurs and industry:</b> find the research, experts and institutions behind an idea, then an introduction through a technology transfer office.</li>
       <li><b>Policy makers:</b> see who works on each national challenge, and where the gaps are.</li></ul>`)}
     ${panel('How it fits with national systems', `<ul class="nki-list">
@@ -580,7 +584,7 @@ function sources() {
   </div>
   <div class="nki-two">
     ${panel('How records were chosen', `<ul class="nki-list">
-      <li>Each study has at least one author at a Nigerian institution, mentions Nigeria in its title or abstract, and has fewer than 40 authors.</li>
+      <li>Each study has at least one author at a Nigerian institution and fewer than 40 authors. Studies in the ten challenges also mention Nigeria in their title or abstract; studies that record TETFund funding are included without that rule.</li>
       <li>A study joins a challenge through OpenAlex’s Sustainable Development Goal tags (energy, food, water, climate, education, jobs) or through keywords (diseases, maternal health, oil pollution, security).</li>
       <li>For each challenge: up to 400 of the most-cited studies since 2010 and the 200 newest. Plus 600 studies that record TETFund funding.</li></ul>`)}
     ${panel('Limits of version 0.2', `<ul class="nki-list">
