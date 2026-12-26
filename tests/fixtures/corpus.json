@@ -1,0 +1,2734 @@
+[
+  {
+    "id": "W1001",
+    "display_name": "Post-harvest losses of onion bulbs in traditional storage structures in Ondo State, Nigeria",
+    "language": "en",
+    "type": "article",
+    "publication_year": 2021,
+    "doi": "https://doi.org/10.9999/test.1001",
+    "abstract_inverted_index": {
+      "Onion": [
+        0,
+        72
+      ],
+      "bulbs": [
+        1,
+        19,
+        44,
+        63,
+        83
+      ],
+      "suffer": [
+        2
+      ],
+      "heavy": [
+        3
+      ],
+      "post-harvest": [
+        4
+      ],
+      "losses": [
+        5,
+        68
+      ],
+      "in": [
+        6,
+        21,
+        35,
+        46,
+        64,
+        69,
+        74
+      ],
+      "traditional": [
+        7
+      ],
+      "storage": [
+        8
+      ],
+      "structures.": [
+        9
+      ],
+      "We": [
+        10
+      ],
+      "measured": [
+        11
+      ],
+      "weight": [
+        12
+      ],
+      "loss,": [
+        13
+      ],
+      "sprouting": [
+        14
+      ],
+      "and": [
+        15,
+        26,
+        81
+      ],
+      "rotting": [
+        16
+      ],
+      "of": [
+        17,
+        40,
+        60
+      ],
+      "onion": [
+        18
+      ],
+      "kept": [
+        20,
+        34,
+        45
+      ],
+      "thatched": [
+        22,
+        47
+      ],
+      "huts,": [
+        23
+      ],
+      "ventilated": [
+        24,
+        36,
+        79
+      ],
+      "cribs": [
+        25,
+        37,
+        80
+      ],
+      "mud": [
+        27
+      ],
+      "rhombus": [
+        28
+      ],
+      "stores": [
+        29
+      ],
+      "for": [
+        30
+      ],
+      "twenty": [
+        31
+      ],
+      "weeks.": [
+        32
+      ],
+      "Bulbs": [
+        33
+      ],
+      "lost": [
+        38,
+        49
+      ],
+      "18%": [
+        39
+      ],
+      "their": [
+        41
+      ],
+      "weight,": [
+        42
+      ],
+      "while": [
+        43
+      ],
+      "huts": [
+        48
+      ],
+      "41%.": [
+        50
+      ],
+      "Rotting": [
+        51
+      ],
+      "caused": [
+        52
+      ],
+      "by": [
+        53
+      ],
+      "Aspergillus": [
+        54
+      ],
+      "niger": [
+        55
+      ],
+      "was": [
+        56
+      ],
+      "the": [
+        57,
+        65
+      ],
+      "main": [
+        58
+      ],
+      "source": [
+        59
+      ],
+      "loss.": [
+        61
+      ],
+      "Curing": [
+        62
+      ],
+      "sun": [
+        66
+      ],
+      "reduced": [
+        67
+      ],
+      "every": [
+        70
+      ],
+      "structure.": [
+        71
+      ],
+      "farmers": [
+        73
+      ],
+      "Ondo": [
+        75
+      ],
+      "State": [
+        76
+      ],
+      "should": [
+        77
+      ],
+      "adopt": [
+        78
+      ],
+      "cure": [
+        82
+      ],
+      "before": [
+        84
+      ],
+      "storage.": [
+        85
+      ]
+    },
+    "authorships": [
+      {
+        "author": {
+          "id": "A101"
+        },
+        "institutions": [
+          {
+            "id": "I20",
+            "display_name": "Federal University of Technology Akure",
+            "country_code": "NG",
+            "lineage": [
+              "I20"
+            ]
+          }
+        ]
+      },
+      {
+        "author": {
+          "id": "A102"
+        },
+        "institutions": [
+          {
+            "id": "I20",
+            "display_name": "Federal University of Technology Akure",
+            "country_code": "NG",
+            "lineage": [
+              "I20"
+            ]
+          }
+        ]
+      }
+    ],
+    "funders": [
+      {
+        "id": "F1",
+        "display_name": "TETFund"
+      }
+    ]
+  },
+  {
+    "id": "W1002",
+    "display_name": "Post-harvest losses of onion bulbs in traditional storage structures in Niger State, Nigeria",
+    "language": "en",
+    "type": "book-chapter",
+    "publication_year": 2022,
+    "doi": null,
+    "abstract_inverted_index": {
+      "Onion": [
+        0,
+        73
+      ],
+      "bulbs": [
+        1,
+        20,
+        45,
+        64,
+        84
+      ],
+      "suffer": [
+        2
+      ],
+      "heavy": [
+        3
+      ],
+      "post-harvest": [
+        4
+      ],
+      "losses": [
+        5,
+        69
+      ],
+      "in": [
+        6,
+        22,
+        36,
+        47,
+        65,
+        70,
+        75
+      ],
+      "traditional": [
+        7
+      ],
+      "storage": [
+        8
+      ],
+      "structures.": [
+        9
+      ],
+      "This": [
+        10
+      ],
+      "work": [
+        11
+      ],
+      "measured": [
+        12
+      ],
+      "weight": [
+        13
+      ],
+      "loss,": [
+        14
+      ],
+      "sprouting": [
+        15
+      ],
+      "and": [
+        16,
+        27,
+        82
+      ],
+      "rotting": [
+        17
+      ],
+      "of": [
+        18,
+        41,
+        61
+      ],
+      "onion": [
+        19
+      ],
+      "kept": [
+        21,
+        35,
+        46
+      ],
+      "thatched": [
+        23,
+        48
+      ],
+      "huts,": [
+        24
+      ],
+      "ventilated": [
+        25,
+        37,
+        80
+      ],
+      "cribs": [
+        26,
+        38,
+        81
+      ],
+      "mud": [
+        28
+      ],
+      "rhombus": [
+        29
+      ],
+      "stores": [
+        30
+      ],
+      "for": [
+        31
+      ],
+      "twenty": [
+        32
+      ],
+      "weeks.": [
+        33
+      ],
+      "Bulbs": [
+        34
+      ],
+      "lost": [
+        39,
+        50
+      ],
+      "16%": [
+        40
+      ],
+      "their": [
+        42
+      ],
+      "weight,": [
+        43
+      ],
+      "while": [
+        44
+      ],
+      "huts": [
+        49
+      ],
+      "39%.": [
+        51
+      ],
+      "Rotting": [
+        52
+      ],
+      "caused": [
+        53
+      ],
+      "by": [
+        54
+      ],
+      "Aspergillus": [
+        55
+      ],
+      "niger": [
+        56
+      ],
+      "was": [
+        57
+      ],
+      "the": [
+        58,
+        66
+      ],
+      "main": [
+        59
+      ],
+      "source": [
+        60
+      ],
+      "loss.": [
+        62
+      ],
+      "Curing": [
+        63
+      ],
+      "sun": [
+        67
+      ],
+      "reduced": [
+        68
+      ],
+      "every": [
+        71
+      ],
+      "structure.": [
+        72
+      ],
+      "growers": [
+        74
+      ],
+      "Niger": [
+        76
+      ],
+      "State": [
+        77
+      ],
+      "should": [
+        78
+      ],
+      "use": [
+        79
+      ],
+      "cure": [
+        83
+      ],
+      "before": [
+        85
+      ],
+      "storage.": [
+        86
+      ]
+    },
+    "authorships": [
+      {
+        "author": {
+          "id": "A201"
+        },
+        "institutions": [
+          {
+            "id": "I21",
+            "display_name": "Federal University of Technology Minna",
+            "country_code": "NG",
+            "lineage": [
+              "I21"
+            ]
+          }
+        ]
+      },
+      {
+        "author": {
+          "id": "A202"
+        },
+        "institutions": [
+          {
+            "id": "I21",
+            "display_name": "Federal University of Technology Minna",
+            "country_code": "NG",
+            "lineage": [
+              "I21"
+            ]
+          }
+        ]
+      }
+    ],
+    "funders": [
+      {
+        "id": "F1",
+        "display_name": "TETFund"
+      },
+      {
+        "id": "F2",
+        "display_name": "PTDF"
+      }
+    ]
+  },
+  {
+    "id": "W1003",
+    "display_name": "Screening cowpea genotypes for drought tolerance at the seedling stage in Nigeria",
+    "language": "en",
+    "type": "article",
+    "publication_year": 2020,
+    "doi": "https://doi.org/10.9999/test.1003",
+    "abstract_inverted_index": {
+      "Drought": [
+        0
+      ],
+      "stress": [
+        1
+      ],
+      "at": [
+        2
+      ],
+      "the": [
+        3,
+        10,
+        76
+      ],
+      "seedling": [
+        4,
+        38,
+        62
+      ],
+      "stage": [
+        5
+      ],
+      "limits": [
+        6
+      ],
+      "cowpea": [
+        7,
+        14,
+        72
+      ],
+      "establishment": [
+        8
+      ],
+      "in": [
+        9,
+        27,
+        75
+      ],
+      "dry": [
+        11,
+        77
+      ],
+      "savanna.": [
+        12,
+        78
+      ],
+      "Forty": [
+        13
+      ],
+      "genotypes": [
+        15,
+        67
+      ],
+      "were": [
+        16,
+        42
+      ],
+      "screened": [
+        17
+      ],
+      "for": [
+        18,
+        24,
+        71
+      ],
+      "drought": [
+        19,
+        65
+      ],
+      "tolerance": [
+        20
+      ],
+      "by": [
+        21
+      ],
+      "withholding": [
+        22
+      ],
+      "water": [
+        23
+      ],
+      "three": [
+        25
+      ],
+      "weeks": [
+        26
+      ],
+      "a": [
+        28
+      ],
+      "screenhouse.": [
+        29
+      ],
+      "Leaf": [
+        30
+      ],
+      "wilting": [
+        31
+      ],
+      "score,": [
+        32
+      ],
+      "chlorophyll": [
+        33
+      ],
+      "content,": [
+        34
+      ],
+      "root": [
+        35
+      ],
+      "length": [
+        36,
+        57
+      ],
+      "and": [
+        37,
+        46,
+        53
+      ],
+      "recovery": [
+        39
+      ],
+      "after": [
+        40
+      ],
+      "rewatering": [
+        41
+      ],
+      "scored.": [
+        43
+      ],
+      "Genotypes": [
+        44
+      ],
+      "IT98K-205-8": [
+        45
+      ],
+      "Danila": [
+        47
+      ],
+      "showed": [
+        48
+      ],
+      "delayed": [
+        49
+      ],
+      "wilting,": [
+        50
+      ],
+      "longer": [
+        51
+      ],
+      "roots": [
+        52
+      ],
+      "high": [
+        54
+      ],
+      "recovery.": [
+        55,
+        63
+      ],
+      "Root": [
+        56
+      ],
+      "was": [
+        58
+      ],
+      "strongly": [
+        59
+      ],
+      "correlated": [
+        60
+      ],
+      "with": [
+        61
+      ],
+      "These": [
+        64
+      ],
+      "tolerant": [
+        66
+      ],
+      "are": [
+        68
+      ],
+      "suitable": [
+        69
+      ],
+      "parents": [
+        70
+      ],
+      "breeding": [
+        73
+      ],
+      "programmes": [
+        74
+      ]
+    },
+    "authorships": [
+      {
+        "author": {
+          "id": "A301"
+        },
+        "institutions": [
+          {
+            "id": "I10",
+            "display_name": "University of Lagos",
+            "country_code": "NG",
+            "lineage": [
+              "I10"
+            ]
+          }
+        ]
+      },
+      {
+        "author": {
+          "id": "A302"
+        },
+        "institutions": [
+          {
+            "id": "I10",
+            "display_name": "University of Lagos",
+            "country_code": "NG",
+            "lineage": [
+              "I10"
+            ]
+          }
+        ]
+      }
+    ],
+    "funders": [
+      {
+        "id": "F2",
+        "display_name": "PTDF"
+      },
+      {
+        "id": "F90",
+        "display_name": "Bill & Melinda Gates Foundation"
+      }
+    ]
+  },
+  {
+    "id": "W1004",
+    "display_name": "Screening of cowpea genotypes for seedling drought tolerance in Nigeria",
+    "language": "en",
+    "type": "preprint",
+    "publication_year": 2023,
+    "doi": null,
+    "abstract_inverted_index": {
+      "Drought": [
+        0
+      ],
+      "stress": [
+        1
+      ],
+      "at": [
+        2
+      ],
+      "the": [
+        3,
+        10,
+        76
+      ],
+      "seedling": [
+        4,
+        38,
+        62
+      ],
+      "stage": [
+        5
+      ],
+      "limits": [
+        6
+      ],
+      "cowpea": [
+        7,
+        14,
+        72
+      ],
+      "establishment": [
+        8
+      ],
+      "in": [
+        9,
+        27
+      ],
+      "dry": [
+        11,
+        77
+      ],
+      "savanna.": [
+        12,
+        78
+      ],
+      "Forty-two": [
+        13
+      ],
+      "genotypes": [
+        15,
+        67
+      ],
+      "were": [
+        16,
+        42
+      ],
+      "screened": [
+        17
+      ],
+      "for": [
+        18,
+        24,
+        71
+      ],
+      "drought": [
+        19,
+        65
+      ],
+      "tolerance": [
+        20
+      ],
+      "by": [
+        21
+      ],
+      "withholding": [
+        22
+      ],
+      "water": [
+        23
+      ],
+      "three": [
+        25
+      ],
+      "weeks": [
+        26
+      ],
+      "a": [
+        28
+      ],
+      "screenhouse.": [
+        29
+      ],
+      "Leaf": [
+        30
+      ],
+      "wilting": [
+        31
+      ],
+      "score,": [
+        32
+      ],
+      "chlorophyll": [
+        33
+      ],
+      "content,": [
+        34
+      ],
+      "root": [
+        35
+      ],
+      "length": [
+        36,
+        57
+      ],
+      "and": [
+        37,
+        46,
+        53
+      ],
+      "recovery": [
+        39
+      ],
+      "after": [
+        40
+      ],
+      "rewatering": [
+        41
+      ],
+      "scored.": [
+        43
+      ],
+      "Genotypes": [
+        44
+      ],
+      "IT98K-205-8": [
+        45
+      ],
+      "Danila": [
+        47
+      ],
+      "showed": [
+        48
+      ],
+      "delayed": [
+        49
+      ],
+      "wilting,": [
+        50
+      ],
+      "longer": [
+        51
+      ],
+      "roots": [
+        52
+      ],
+      "rapid": [
+        54
+      ],
+      "recovery.": [
+        55,
+        63
+      ],
+      "Root": [
+        56
+      ],
+      "was": [
+        58
+      ],
+      "closely": [
+        59
+      ],
+      "correlated": [
+        60
+      ],
+      "with": [
+        61
+      ],
+      "These": [
+        64
+      ],
+      "tolerant": [
+        66
+      ],
+      "are": [
+        68
+      ],
+      "suitable": [
+        69
+      ],
+      "parents": [
+        70
+      ],
+      "breeding": [
+        73
+      ],
+      "programmes": [
+        74
+      ],
+      "across": [
+        75
+      ]
+    },
+    "authorships": [
+      {
+        "author": {
+          "id": "A401"
+        },
+        "institutions": [
+          {
+            "id": "I11",
+            "display_name": "Ahmadu Bello University",
+            "country_code": "NG",
+            "lineage": [
+              "I11"
+            ]
+          }
+        ]
+      },
+      {
+        "author": {
+          "id": "A402"
+        },
+        "institutions": [
+          {
+            "id": "I11",
+            "display_name": "Ahmadu Bello University",
+            "country_code": "NG",
+            "lineage": [
+              "I11"
+            ]
+          }
+        ]
+      }
+    ],
+    "funders": [
+      {
+        "id": "F1",
+        "display_name": "TETFund"
+      },
+      {
+        "id": "F90",
+        "display_name": "Bill & Melinda Gates Foundation"
+      }
+    ]
+  },
+  {
+    "id": "W1005",
+    "display_name": "Adsorption of lead ions from wastewater using cassava peel biochar in Nigeria",
+    "language": "en",
+    "type": "article",
+    "publication_year": 2019,
+    "doi": "https://doi.org/10.9999/test.1005",
+    "abstract_inverted_index": {
+      "Cassava": [
+        0,
+        77
+      ],
+      "peel": [
+        1,
+        21,
+        78
+      ],
+      "is": [
+        2,
+        80
+      ],
+      "an": [
+        3
+      ],
+      "abundant": [
+        4
+      ],
+      "agricultural": [
+        5
+      ],
+      "waste": [
+        6
+      ],
+      "that": [
+        7
+      ],
+      "can": [
+        8
+      ],
+      "be": [
+        9
+      ],
+      "converted": [
+        10
+      ],
+      "into": [
+        11
+      ],
+      "cheap": [
+        12
+      ],
+      "biochar.": [
+        13
+      ],
+      "Biochar": [
+        14
+      ],
+      "was": [
+        15,
+        55
+      ],
+      "produced": [
+        16
+      ],
+      "by": [
+        17
+      ],
+      "pyrolysis": [
+        18
+      ],
+      "of": [
+        19,
+        30,
+        37
+      ],
+      "cassava": [
+        20
+      ],
+      "at": [
+        22,
+        60
+      ],
+      "500": [
+        23
+      ],
+      "degrees": [
+        24
+      ],
+      "Celsius": [
+        25
+      ],
+      "and": [
+        26,
+        43,
+        66
+      ],
+      "tested": [
+        27
+      ],
+      "for": [
+        28,
+        84
+      ],
+      "adsorption": [
+        29,
+        53
+      ],
+      "lead": [
+        31,
+        45,
+        86
+      ],
+      "ions": [
+        32
+      ],
+      "from": [
+        33
+      ],
+      "wastewater.": [
+        34,
+        88
+      ],
+      "The": [
+        35,
+        63
+      ],
+      "effects": [
+        36
+      ],
+      "contact": [
+        38
+      ],
+      "time,": [
+        39
+      ],
+      "pH,": [
+        40
+      ],
+      "adsorbent": [
+        41,
+        83
+      ],
+      "dosage": [
+        42
+      ],
+      "initial": [
+        44
+      ],
+      "concentration": [
+        46
+      ],
+      "were": [
+        47
+      ],
+      "examined": [
+        48
+      ],
+      "in": [
+        49
+      ],
+      "batch": [
+        50
+      ],
+      "experiments.": [
+        51
+      ],
+      "Maximum": [
+        52
+      ],
+      "capacity": [
+        54
+      ],
+      "46": [
+        56
+      ],
+      "mg": [
+        57
+      ],
+      "per": [
+        58
+      ],
+      "gram": [
+        59
+      ],
+      "pH": [
+        61
+      ],
+      "5.": [
+        62
+      ],
+      "Langmuir": [
+        64
+      ],
+      "isotherm": [
+        65
+      ],
+      "the": [
+        67,
+        74
+      ],
+      "pseudo": [
+        68
+      ],
+      "second": [
+        69
+      ],
+      "order": [
+        70
+      ],
+      "kinetic": [
+        71
+      ],
+      "model": [
+        72
+      ],
+      "described": [
+        73
+      ],
+      "data": [
+        75
+      ],
+      "best.": [
+        76
+      ],
+      "biochar": [
+        79
+      ],
+      "a": [
+        81
+      ],
+      "promising": [
+        82
+      ],
+      "treating": [
+        85
+      ],
+      "contaminated": [
+        87
+      ]
+    },
+    "authorships": [
+      {
+        "author": {
+          "id": "A501"
+        },
+        "institutions": [
+          {
+            "id": "I12",
+            "display_name": "University of Ibadan",
+            "country_code": "NG",
+            "lineage": [
+              "I12"
+            ]
+          }
+        ]
+      },
+      {
+        "author": {
+          "id": "A502"
+        },
+        "institutions": [
+          {
+            "id": "I12",
+            "display_name": "University of Ibadan",
+            "country_code": "NG",
+            "lineage": [
+              "I12"
+            ]
+          }
+        ]
+      }
+    ],
+    "funders": [
+      {
+        "id": "F3",
+        "display_name": "Covenant University"
+      }
+    ]
+  },
+  {
+    "id": "W1006",
+    "display_name": "Removal of lead ions from wastewater by cassava peel biochar adsorption in Nigeria",
+    "language": "en",
+    "type": "review",
+    "publication_year": 2021,
+    "doi": "https://doi.org/10.9999/test.1006",
+    "abstract_inverted_index": {
+      "Cassava": [
+        0,
+        77
+      ],
+      "peel": [
+        1,
+        21,
+        78
+      ],
+      "is": [
+        2,
+        80
+      ],
+      "an": [
+        3,
+        81
+      ],
+      "abundant": [
+        4
+      ],
+      "agricultural": [
+        5
+      ],
+      "waste": [
+        6
+      ],
+      "that": [
+        7
+      ],
+      "can": [
+        8
+      ],
+      "be": [
+        9
+      ],
+      "converted": [
+        10
+      ],
+      "into": [
+        11
+      ],
+      "cheap": [
+        12
+      ],
+      "biochar.": [
+        13
+      ],
+      "Biochar": [
+        14
+      ],
+      "was": [
+        15,
+        55
+      ],
+      "made": [
+        16
+      ],
+      "by": [
+        17
+      ],
+      "pyrolysis": [
+        18
+      ],
+      "of": [
+        19,
+        30,
+        37
+      ],
+      "cassava": [
+        20
+      ],
+      "at": [
+        22,
+        60
+      ],
+      "450": [
+        23
+      ],
+      "degrees": [
+        24
+      ],
+      "Celsius": [
+        25
+      ],
+      "and": [
+        26,
+        43,
+        66
+      ],
+      "tested": [
+        27
+      ],
+      "for": [
+        28,
+        84
+      ],
+      "adsorption": [
+        29,
+        53
+      ],
+      "lead": [
+        31,
+        45,
+        86
+      ],
+      "ions": [
+        32
+      ],
+      "from": [
+        33
+      ],
+      "wastewater.": [
+        34,
+        88
+      ],
+      "The": [
+        35,
+        63
+      ],
+      "effects": [
+        36
+      ],
+      "contact": [
+        38
+      ],
+      "time,": [
+        39
+      ],
+      "pH,": [
+        40
+      ],
+      "adsorbent": [
+        41,
+        83
+      ],
+      "dosage": [
+        42
+      ],
+      "initial": [
+        44
+      ],
+      "concentration": [
+        46
+      ],
+      "were": [
+        47
+      ],
+      "examined": [
+        48
+      ],
+      "in": [
+        49
+      ],
+      "batch": [
+        50
+      ],
+      "experiments.": [
+        51
+      ],
+      "Maximum": [
+        52
+      ],
+      "capacity": [
+        54
+      ],
+      "52": [
+        56
+      ],
+      "mg": [
+        57
+      ],
+      "per": [
+        58
+      ],
+      "gram": [
+        59
+      ],
+      "pH": [
+        61
+      ],
+      "5.": [
+        62
+      ],
+      "Langmuir": [
+        64
+      ],
+      "isotherm": [
+        65
+      ],
+      "the": [
+        67,
+        74
+      ],
+      "pseudo": [
+        68
+      ],
+      "second": [
+        69
+      ],
+      "order": [
+        70
+      ],
+      "kinetic": [
+        71
+      ],
+      "model": [
+        72
+      ],
+      "described": [
+        73
+      ],
+      "data": [
+        75
+      ],
+      "best.": [
+        76
+      ],
+      "biochar": [
+        79
+      ],
+      "effective": [
+        82
+      ],
+      "treating": [
+        85
+      ],
+      "contaminated": [
+        87
+      ]
+    },
+    "authorships": [
+      {
+        "author": {
+          "id": "A502"
+        },
+        "institutions": [
+          {
+            "id": "I13",
+            "display_name": "University of Nigeria, Nsukka",
+            "country_code": "NG",
+            "lineage": [
+              "I13"
+            ]
+          }
+        ]
+      },
+      {
+        "author": {
+          "id": "A601"
+        },
+        "institutions": [
+          {
+            "id": "I13",
+            "display_name": "University of Nigeria, Nsukka",
+            "country_code": "NG",
+            "lineage": [
+              "I13"
+            ]
+          }
+        ]
+      }
+    ],
+    "funders": [
+      {
+        "id": "F3",
+        "display_name": "Covenant University"
+      }
+    ]
+  },
+  {
+    "id": "W1007",
+    "display_name": "Prevalence and risk factors of pre-eclampsia among antenatal clinic attendees in Ilorin, Nigeria",
+    "language": "en",
+    "type": "article",
+    "publication_year": 2022,
+    "doi": "https://doi.org/10.9999/test.1007",
+    "abstract_inverted_index": {
+      "Pre-eclampsia": [
+        0
+      ],
+      "is": [
+        1
+      ],
+      "a": [
+        2,
+        37,
+        61
+      ],
+      "leading": [
+        3
+      ],
+      "cause": [
+        4
+      ],
+      "of": [
+        5,
+        20,
+        50,
+        54,
+        64
+      ],
+      "maternal": [
+        6,
+        41,
+        83
+      ],
+      "death": [
+        7
+      ],
+      "in": [
+        8
+      ],
+      "sub-Saharan": [
+        9
+      ],
+      "Africa.": [
+        10
+      ],
+      "This": [
+        11
+      ],
+      "cross-sectional": [
+        12
+      ],
+      "survey": [
+        13
+      ],
+      "assessed": [
+        14
+      ],
+      "the": [
+        15
+      ],
+      "prevalence": [
+        16,
+        53
+      ],
+      "and": [
+        17,
+        31,
+        36,
+        47,
+        60,
+        73
+      ],
+      "risk": [
+        18
+      ],
+      "factors": [
+        19
+      ],
+      "pre-eclampsia": [
+        21,
+        55
+      ],
+      "among": [
+        22
+      ],
+      "420": [
+        23
+      ],
+      "pregnant": [
+        24
+      ],
+      "women": [
+        25
+      ],
+      "attending": [
+        26
+      ],
+      "antenatal": [
+        27,
+        77
+      ],
+      "clinics.": [
+        28
+      ],
+      "Blood": [
+        29
+      ],
+      "pressure": [
+        30,
+        71
+      ],
+      "urinary": [
+        32
+      ],
+      "protein": [
+        33
+      ],
+      "were": [
+        34,
+        66
+      ],
+      "checked,": [
+        35
+      ],
+      "structured": [
+        38
+      ],
+      "questionnaire": [
+        39
+      ],
+      "captured": [
+        40
+      ],
+      "age,": [
+        42
+      ],
+      "parity,": [
+        43
+      ],
+      "body": [
+        44
+      ],
+      "mass": [
+        45
+      ],
+      "index": [
+        46
+      ],
+      "family": [
+        48,
+        62
+      ],
+      "history": [
+        49,
+        63
+      ],
+      "hypertension.": [
+        51
+      ],
+      "The": [
+        52
+      ],
+      "was": [
+        56
+      ],
+      "7.6%.": [
+        57
+      ],
+      "Nulliparity,": [
+        58
+      ],
+      "obesity": [
+        59
+      ],
+      "hypertension": [
+        65
+      ],
+      "independent": [
+        67
+      ],
+      "predictors.": [
+        68
+      ],
+      "Routine": [
+        69
+      ],
+      "blood": [
+        70
+      ],
+      "screening": [
+        72
+      ],
+      "early": [
+        74
+      ],
+      "booking": [
+        75
+      ],
+      "for": [
+        76
+      ],
+      "care": [
+        78
+      ],
+      "are": [
+        79
+      ],
+      "advised": [
+        80
+      ],
+      "to": [
+        81
+      ],
+      "reduce": [
+        82
+      ],
+      "morbidity.": [
+        84
+      ]
+    },
+    "authorships": [
+      {
+        "author": {
+          "id": "A701"
+        },
+        "institutions": [
+          {
+            "id": "I31",
+            "display_name": "University of Ilorin Teaching Hospital",
+            "country_code": "NG",
+            "lineage": [
+              "I31",
+              "I14"
+            ]
+          }
+        ]
+      },
+      {
+        "author": {
+          "id": "A702"
+        },
+        "institutions": [
+          {
+            "id": "I31",
+            "display_name": "University of Ilorin Teaching Hospital",
+            "country_code": "NG",
+            "lineage": [
+              "I31",
+              "I14"
+            ]
+          }
+        ]
+      }
+    ],
+    "funders": [
+      {
+        "id": "F1",
+        "display_name": "TETFund"
+      }
+    ]
+  },
+  {
+    "id": "W1008",
+    "display_name": "Prevalence and risk factors of pre-eclampsia among women attending antenatal clinics in Ilorin, Nigeria",
+    "language": "en",
+    "type": "conference-paper",
+    "publication_year": 2023,
+    "doi": null,
+    "abstract_inverted_index": {
+      "Pre-eclampsia": [
+        0
+      ],
+      "is": [
+        1
+      ],
+      "a": [
+        2,
+        37,
+        61
+      ],
+      "leading": [
+        3
+      ],
+      "cause": [
+        4
+      ],
+      "of": [
+        5,
+        20,
+        50,
+        54,
+        64
+      ],
+      "maternal": [
+        6,
+        41,
+        83
+      ],
+      "death": [
+        7
+      ],
+      "in": [
+        8
+      ],
+      "sub-Saharan": [
+        9
+      ],
+      "Africa.": [
+        10
+      ],
+      "This": [
+        11
+      ],
+      "cross-sectional": [
+        12
+      ],
+      "survey": [
+        13
+      ],
+      "assessed": [
+        14
+      ],
+      "the": [
+        15
+      ],
+      "prevalence": [
+        16,
+        53
+      ],
+      "and": [
+        17,
+        31,
+        36,
+        47,
+        60,
+        73
+      ],
+      "risk": [
+        18
+      ],
+      "factors": [
+        19
+      ],
+      "pre-eclampsia": [
+        21,
+        55
+      ],
+      "among": [
+        22
+      ],
+      "386": [
+        23
+      ],
+      "pregnant": [
+        24
+      ],
+      "women": [
+        25
+      ],
+      "attending": [
+        26
+      ],
+      "antenatal": [
+        27,
+        77
+      ],
+      "clinics.": [
+        28
+      ],
+      "Blood": [
+        29
+      ],
+      "pressure": [
+        30,
+        71
+      ],
+      "urinary": [
+        32
+      ],
+      "protein": [
+        33
+      ],
+      "were": [
+        34,
+        66
+      ],
+      "checked,": [
+        35
+      ],
+      "structured": [
+        38
+      ],
+      "questionnaire": [
+        39
+      ],
+      "captured": [
+        40
+      ],
+      "age,": [
+        42
+      ],
+      "parity,": [
+        43
+      ],
+      "body": [
+        44
+      ],
+      "mass": [
+        45
+      ],
+      "index": [
+        46
+      ],
+      "family": [
+        48,
+        62
+      ],
+      "history": [
+        49,
+        63
+      ],
+      "hypertension.": [
+        51
+      ],
+      "The": [
+        52
+      ],
+      "was": [
+        56
+      ],
+      "8.1%.": [
+        57
+      ],
+      "Nulliparity,": [
+        58
+      ],
+      "obesity": [
+        59
+      ],
+      "hypertension": [
+        65
+      ],
+      "independent": [
+        67
+      ],
+      "predictors.": [
+        68
+      ],
+      "Routine": [
+        69
+      ],
+      "blood": [
+        70
+      ],
+      "screening": [
+        72
+      ],
+      "early": [
+        74
+      ],
+      "booking": [
+        75
+      ],
+      "for": [
+        76
+      ],
+      "care": [
+        78
+      ],
+      "are": [
+        79
+      ],
+      "advised": [
+        80
+      ],
+      "to": [
+        81
+      ],
+      "lower": [
+        82
+      ],
+      "morbidity.": [
+        84
+      ]
+    },
+    "authorships": [
+      {
+        "author": {
+          "id": "A801"
+        },
+        "institutions": [
+          {
+            "id": "I14",
+            "display_name": "University of Ilorin",
+            "country_code": "NG",
+            "lineage": [
+              "I14"
+            ]
+          }
+        ]
+      },
+      {
+        "author": {
+          "id": "A802"
+        },
+        "institutions": [
+          {
+            "id": "I14",
+            "display_name": "University of Ilorin",
+            "country_code": "NG",
+            "lineage": [
+              "I14"
+            ]
+          }
+        ]
+      }
+    ],
+    "funders": [
+      {
+        "id": "F1",
+        "display_name": "TETFund"
+      }
+    ]
+  },
+  {
+    "id": "W1009",
+    "display_name": "Pertes post-récolte des bulbes d'oignon dans les structures de stockage traditionnelles au Nigeria",
+    "language": "fr",
+    "type": "article",
+    "publication_year": 2021,
+    "doi": "https://doi.org/10.9999/test.1009",
+    "abstract_inverted_index": {
+      "Les": [
+        0,
+        51
+      ],
+      "bulbes": [
+        1,
+        30,
+        52
+      ],
+      "d'oignon": [
+        2
+      ],
+      "subissent": [
+        3
+      ],
+      "de": [
+        4,
+        22,
+        62,
+        83
+      ],
+      "lourdes": [
+        5
+      ],
+      "pertes": [
+        6,
+        95
+      ],
+      "après": [
+        7,
+        48
+      ],
+      "la": [
+        8,
+        20,
+        24,
+        27,
+        49,
+        80
+      ],
+      "récolte": [
+        9
+      ],
+      "pendant": [
+        10,
+        45
+      ],
+      "le": [
+        11,
+        90
+      ],
+      "stockage": [
+        12,
+        91
+      ],
+      "dans": [
+        13,
+        32,
+        54,
+        68,
+        96
+      ],
+      "les": [
+        14,
+        55,
+        69,
+        94,
+        98
+      ],
+      "structures": [
+        15
+      ],
+      "traditionnelles.": [
+        16
+      ],
+      "Nous": [
+        17
+      ],
+      "avons": [
+        18
+      ],
+      "mesuré": [
+        19
+      ],
+      "perte": [
+        21
+      ],
+      "poids,": [
+        23,
+        64
+      ],
+      "germination": [
+        25
+      ],
+      "et": [
+        26,
+        40
+      ],
+      "pourriture": [
+        28,
+        74
+      ],
+      "des": [
+        29,
+        33,
+        37,
+        41
+      ],
+      "conservés": [
+        31,
+        53
+      ],
+      "cases": [
+        34,
+        70
+      ],
+      "en": [
+        35,
+        43,
+        71
+      ],
+      "paille,": [
+        36
+      ],
+      "greniers": [
+        38,
+        56
+      ],
+      "ventilés": [
+        39,
+        57
+      ],
+      "magasins": [
+        42
+      ],
+      "terre": [
+        44
+      ],
+      "vingt": [
+        46
+      ],
+      "semaines": [
+        47
+      ],
+      "récolte.": [
+        50
+      ],
+      "ont": [
+        58
+      ],
+      "perdu": [
+        59
+      ],
+      "18": [
+        60
+      ],
+      "%": [
+        61,
+        67
+      ],
+      "leur": [
+        63
+      ],
+      "contre": [
+        65
+      ],
+      "41": [
+        66
+      ],
+      "paille.": [
+        72
+      ],
+      "La": [
+        73
+      ],
+      "causée": [
+        75
+      ],
+      "par": [
+        76
+      ],
+      "Aspergillus": [
+        77
+      ],
+      "niger": [
+        78
+      ],
+      "était": [
+        79
+      ],
+      "principale": [
+        81
+      ],
+      "cause": [
+        82
+      ],
+      "perte.": [
+        84
+      ],
+      "Le": [
+        85
+      ],
+      "séchage": [
+        86
+      ],
+      "au": [
+        87
+      ],
+      "soleil": [
+        88
+      ],
+      "avant": [
+        89
+      ],
+      "a": [
+        92
+      ],
+      "réduit": [
+        93
+      ],
+      "toutes": [
+        97
+      ],
+      "structures.": [
+        99
+      ]
+    },
+    "authorships": [
+      {
+        "author": {
+          "id": "A901"
+        },
+        "institutions": [
+          {
+            "id": "I17",
+            "display_name": "University of Maiduguri",
+            "country_code": "NG",
+            "lineage": [
+              "I17"
+            ]
+          }
+        ]
+      }
+    ],
+    "funders": [
+      {
+        "id": "F1",
+        "display_name": "TETFund"
+      }
+    ]
+  },
+  {
+    "id": "W1010",
+    "display_name": "Screening cowpea genotypes for drought tolerance in a screenhouse in Nigeria",
+    "language": "en",
+    "type": "article",
+    "publication_year": 2022,
+    "doi": "https://doi.org/10.9999/test.1010",
+    "abstract_inverted_index": {
+      "Forty": [
+        0
+      ],
+      "cowpea": [
+        1
+      ],
+      "genotypes": [
+        2
+      ],
+      "were": [
+        3
+      ],
+      "screened": [
+        4
+      ],
+      "for": [
+        5
+      ],
+      "drought": [
+        6
+      ],
+      "tolerance": [
+        7
+      ],
+      "in": [
+        8
+      ],
+      "a": [
+        9
+      ],
+      "screenhouse.": [
+        10
+      ],
+      "Genotypes": [
+        11
+      ],
+      "IT98K-205-8": [
+        12
+      ],
+      "and": [
+        13,
+        20,
+        24
+      ],
+      "Danila": [
+        14
+      ],
+      "showed": [
+        15
+      ],
+      "delayed": [
+        16
+      ],
+      "wilting,": [
+        17
+      ],
+      "longer": [
+        18
+      ],
+      "roots": [
+        19
+      ],
+      "recovery": [
+        21
+      ],
+      "after": [
+        22
+      ],
+      "rewatering": [
+        23
+      ],
+      "are": [
+        25
+      ],
+      "recommended": [
+        26
+      ],
+      "as": [
+        27
+      ],
+      "breeding": [
+        28
+      ],
+      "parents.": [
+        29
+      ]
+    },
+    "authorships": [
+      {
+        "author": {
+          "id": "A1001"
+        },
+        "institutions": [
+          {
+            "id": "I18",
+            "display_name": "Usmanu Danfodiyo University",
+            "country_code": "NG",
+            "lineage": [
+              "I18"
+            ]
+          }
+        ]
+      }
+    ],
+    "funders": [
+      {
+        "id": "F2",
+        "display_name": "PTDF"
+      }
+    ]
+  },
+  {
+    "id": "W1011",
+    "display_name": "Dataset: post-harvest losses of onion bulbs in traditional storage structures in Kano State, Nigeria",
+    "language": "en",
+    "type": "dataset",
+    "publication_year": 2022,
+    "doi": "https://doi.org/10.9999/test.1011",
+    "abstract_inverted_index": {
+      "Onion": [
+        0,
+        74
+      ],
+      "bulbs": [
+        1,
+        21,
+        46,
+        65,
+        85
+      ],
+      "suffer": [
+        2
+      ],
+      "heavy": [
+        3
+      ],
+      "post-harvest": [
+        4
+      ],
+      "losses": [
+        5,
+        70
+      ],
+      "in": [
+        6,
+        23,
+        37,
+        48,
+        66,
+        71,
+        76
+      ],
+      "traditional": [
+        7
+      ],
+      "storage": [
+        8
+      ],
+      "structures.": [
+        9
+      ],
+      "This": [
+        10
+      ],
+      "dataset": [
+        11
+      ],
+      "holds": [
+        12
+      ],
+      "weight": [
+        13
+      ],
+      "loss,": [
+        14
+      ],
+      "sprouting": [
+        15
+      ],
+      "and": [
+        16,
+        28,
+        83
+      ],
+      "rotting": [
+        17
+      ],
+      "records": [
+        18
+      ],
+      "of": [
+        19,
+        42,
+        62
+      ],
+      "onion": [
+        20
+      ],
+      "kept": [
+        22,
+        36,
+        47
+      ],
+      "thatched": [
+        24,
+        49
+      ],
+      "huts,": [
+        25
+      ],
+      "ventilated": [
+        26,
+        38,
+        81
+      ],
+      "cribs": [
+        27,
+        39,
+        82
+      ],
+      "mud": [
+        29
+      ],
+      "rhombus": [
+        30
+      ],
+      "stores": [
+        31
+      ],
+      "for": [
+        32
+      ],
+      "twenty": [
+        33
+      ],
+      "weeks.": [
+        34
+      ],
+      "Bulbs": [
+        35
+      ],
+      "lost": [
+        40,
+        51
+      ],
+      "17%": [
+        41
+      ],
+      "their": [
+        43
+      ],
+      "weight,": [
+        44
+      ],
+      "while": [
+        45
+      ],
+      "huts": [
+        50
+      ],
+      "40%.": [
+        52
+      ],
+      "Rotting": [
+        53
+      ],
+      "caused": [
+        54
+      ],
+      "by": [
+        55
+      ],
+      "Aspergillus": [
+        56
+      ],
+      "niger": [
+        57
+      ],
+      "was": [
+        58
+      ],
+      "the": [
+        59,
+        67
+      ],
+      "main": [
+        60
+      ],
+      "source": [
+        61
+      ],
+      "loss.": [
+        63
+      ],
+      "Curing": [
+        64
+      ],
+      "sun": [
+        68
+      ],
+      "reduced": [
+        69
+      ],
+      "every": [
+        72
+      ],
+      "structure.": [
+        73
+      ],
+      "farmers": [
+        75
+      ],
+      "Kano": [
+        77
+      ],
+      "State": [
+        78
+      ],
+      "should": [
+        79
+      ],
+      "adopt": [
+        80
+      ],
+      "cure": [
+        84
+      ],
+      "before": [
+        86
+      ],
+      "storage.": [
+        87
+      ]
+    },
+    "authorships": [
+      {
+        "author": {
+          "id": "A1101"
+        },
+        "institutions": [
+          {
+            "id": "I15",
+            "display_name": "Bayero University Kano",
+            "country_code": "NG",
+            "lineage": [
+              "I15"
+            ]
+          }
+        ]
+      }
+    ],
+    "funders": [
+      {
+        "id": "F1",
+        "display_name": "TETFund"
+      }
+    ]
+  }
+]

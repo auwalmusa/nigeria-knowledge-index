@@ -1,0 +1,142 @@
+[
+  {
+    "name": "shared author, different institutions",
+    "a": {"authors": ["A1", "A2"], "institutions": [{"id": "I10", "display_name": "University of Lagos", "lineage": ["I10"]}]},
+    "b": {"authors": ["A2", "A3"], "institutions": [{"id": "I11", "display_name": "Ahmadu Bello University", "lineage": ["I11"]}]},
+    "expected_same_team": true,
+    "why": "Author A2 is on both studies, so rule 4a applies even though the institutions are unrelated."
+  },
+  {
+    "name": "shared institution id, different authors",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I10", "display_name": "University of Lagos", "lineage": ["I10"]}]},
+    "b": {"authors": ["A9"], "institutions": [{"id": "I10", "display_name": "University of Lagos", "lineage": ["I10"]}]},
+    "expected_same_team": true,
+    "why": "Both studies list institution I10, so rule 4b applies."
+  },
+  {
+    "name": "teaching hospital vs its university (lineage, hospital first)",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I30", "display_name": "Lagos University Teaching Hospital", "lineage": ["I30", "I10"]}]},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I10", "display_name": "University of Lagos", "lineage": ["I10"]}]},
+    "expected_same_team": true,
+    "why": "The university id I10 appears in the lineage of the teaching hospital, so one institution is the parent of the other (rule 4c)."
+  },
+  {
+    "name": "university vs its teaching hospital (lineage, order swapped)",
+    "a": {"authors": ["A2"], "institutions": [{"id": "I10", "display_name": "University of Lagos", "lineage": ["I10"]}]},
+    "b": {"authors": ["A1"], "institutions": [{"id": "I30", "display_name": "Lagos University Teaching Hospital", "lineage": ["I30", "I10"]}]},
+    "expected_same_team": true,
+    "why": "Same as the previous case with a and b swapped; rule 4c works in both directions, so the answer must not depend on order."
+  },
+  {
+    "name": "grandparent in lineage",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I33", "display_name": "Institute of Child Health, College of Medicine, University of Lagos", "lineage": ["I33", "I32", "I10"]}]},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I10", "display_name": "University of Lagos", "lineage": ["I10"]}]},
+    "expected_same_team": true,
+    "why": "I10 is an ancestor two levels up in the lineage of I33, and rule 4c covers any ancestor, not only the direct parent."
+  },
+  {
+    "name": "siblings under one Nigerian parent (teaching hospital vs college of medicine)",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I30", "display_name": "Lagos University Teaching Hospital", "lineage": ["I30", "I10"]}]},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I32", "display_name": "College of Medicine, University of Lagos", "lineage": ["I32", "I10"]}]},
+    "expected_same_team": false,
+    "why": "Both lineages contain I10 but neither institution id appears in the other's lineage, so under the corrected rule 4c two siblings that only share a parent are not the same team."
+  },
+  {
+    "name": "siblings under the University of London (UCL vs RVC)",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I50", "display_name": "University College London", "lineage": ["I50", "I55"]}]},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I51", "display_name": "Royal Veterinary College", "lineage": ["I51", "I55"]}]},
+    "expected_same_team": false,
+    "why": "Both colleges share the parent I55 (University of London) but neither is the parent or ancestor of the other, so the corrected rule 4c does not apply."
+  },
+  {
+    "name": "two unrelated universities",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I12", "display_name": "University of Ibadan", "lineage": ["I12"]}]},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I13", "display_name": "University of Nigeria, Nsukka", "lineage": ["I13"]}]},
+    "expected_same_team": false,
+    "why": "No shared author, no shared institution id, no lineage link and different names."
+  },
+  {
+    "name": "FUT Akure vs FUT Minna",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I20", "display_name": "Federal University of Technology Akure", "lineage": ["I20"]}]},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I21", "display_name": "Federal University of Technology Minna", "lineage": ["I21"]}]},
+    "expected_same_team": false,
+    "why": "Different ids with no lineage link, and the normalised names differ in the last word, so sharing the words 'Federal University of Technology' is not enough."
+  },
+  {
+    "name": "bare FUT vs FUT Akure",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I22", "display_name": "Federal University of Technology", "lineage": ["I22"]}]},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I20", "display_name": "Federal University of Technology Akure", "lineage": ["I20"]}]},
+    "expected_same_team": false,
+    "why": "One name is only the beginning of the other, which the method says is not enough; the ids differ and there is no lineage link."
+  },
+  {
+    "name": "university name is the start of its teaching hospital name, but no lineage link",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I14", "display_name": "University of Ilorin", "lineage": ["I14"]}]},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I34", "display_name": "University of Ilorin Teaching Hospital", "lineage": ["I34"]}]},
+    "expected_same_team": false,
+    "why": "Without a lineage entry linking them, a shared beginning of the name does not make them the same team; only lineage could do that."
+  },
+  {
+    "name": "exact duplicate name, different ids",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I12", "display_name": "University of Ibadan", "lineage": ["I12"]}]},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I40", "display_name": "University of Ibadan", "lineage": ["I40"]}]},
+    "expected_same_team": true,
+    "why": "The two OpenAlex records carry exactly the same name, so rule 4d applies even though the ids and lineages differ."
+  },
+  {
+    "name": "names differ only in case and punctuation",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I13", "display_name": "University of Nigeria, Nsukka", "lineage": ["I13"]}]},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I41", "display_name": "UNIVERSITY OF NIGERIA NSUKKA", "lineage": ["I41"]}]},
+    "expected_same_team": true,
+    "why": "Both names become 'university of nigeria nsukka' after lower-casing, replacing the comma with a space and collapsing spaces (rule 4d)."
+  },
+  {
+    "name": "names differ only by a hyphen and a comma",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I18", "display_name": "Usmanu Danfodiyo University, Sokoto", "lineage": ["I18"]}]},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I42", "display_name": "Usmanu-Danfodiyo University Sokoto", "lineage": ["I42"]}]},
+    "expected_same_team": true,
+    "why": "The hyphen and the comma both turn into spaces, so both names become 'usmanu danfodiyo university sokoto' (rule 4d)."
+  },
+  {
+    "name": "leading 'The' makes the names different",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I43", "display_name": "University of Benin", "lineage": ["I43"]}]},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I44", "display_name": "The University of Benin", "lineage": ["I44"]}]},
+    "expected_same_team": false,
+    "why": "Read literally, rule 4d only lower-cases, swaps non-alphanumeric characters for spaces and collapses spaces, so 'the university of benin' is not equal to 'university of benin'; this case checks that no extra fuzzy matching was added."
+  },
+  {
+    "name": "two different College of Education campuses",
+    "a": {"authors": ["A1"], "institutions": [{"id": "I45", "display_name": "Federal College of Education, Zaria", "lineage": ["I45"]}]},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I46", "display_name": "Federal College of Education, Kano", "lineage": ["I46"]}]},
+    "expected_same_team": false,
+    "why": "Different ids with no lineage link, and the full normalised names differ ('federal college of education zaria' vs 'federal college of education kano')."
+  },
+  {
+    "name": "one study has no institutions, no shared author",
+    "a": {"authors": ["A1"], "institutions": []},
+    "b": {"authors": ["A2"], "institutions": [{"id": "I10", "display_name": "University of Lagos", "lineage": ["I10"]}]},
+    "expected_same_team": false,
+    "why": "With no institutions on one side, rules 4b, 4c and 4d cannot apply, and there is no shared author."
+  },
+  {
+    "name": "both studies have no institutions, no shared author",
+    "a": {"authors": ["A1"], "institutions": []},
+    "b": {"authors": ["A2"], "institutions": []},
+    "expected_same_team": false,
+    "why": "Two empty institution lists must not count as a match, and the authors differ."
+  },
+  {
+    "name": "both studies have no institutions, shared author",
+    "a": {"authors": ["A1", "A3"], "institutions": []},
+    "b": {"authors": ["A3"], "institutions": []},
+    "expected_same_team": true,
+    "why": "Author A3 is on both studies, so rule 4a applies even with no institution data."
+  },
+  {
+    "name": "one of several institutions matches by name",
+    "a": {"authors": ["A1", "A2"], "institutions": [{"id": "I11", "display_name": "Ahmadu Bello University", "lineage": ["I11"]}, {"id": "I12", "display_name": "University of Ibadan", "lineage": ["I12"]}]},
+    "b": {"authors": ["A3"], "institutions": [{"id": "I15", "display_name": "Bayero University Kano", "lineage": ["I15"]}, {"id": "I40", "display_name": "University of Ibadan", "lineage": ["I40"]}]},
+    "expected_same_team": true,
+    "why": "The rule asks whether ANY institution pair matches, and I12 and I40 have exactly the same name, so rule 4d applies."
+  }
+]

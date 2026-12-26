@@ -1,0 +1,36 @@
+{
+  "kept_ids": ["W1001", "W1002", "W1003", "W1004", "W1005", "W1006", "W1007", "W1008"],
+  "filtered_out_ids": ["W1009", "W1010", "W1011"],
+  "filtered_out_reasons": {
+    "W1009": "language is fr, not en (its 100-word French abstract would otherwise pass the length test)",
+    "W1010": "rebuilt abstract has 30 words, fewer than 50",
+    "W1011": "type is dataset, which is not one of article, review, conference-paper, preprint, book-chapter (it is otherwise a near copy of the onion studies)"
+  },
+  "reported_pairs": [
+    {
+      "pair": ["W1001", "W1002"],
+      "band": "very similar",
+      "cross_funder": false,
+      "why": "Near copies of the same onion storage study by different authors at Federal University of Technology Akure (I20) and Federal University of Technology Minna (I21), which have different ids, no shared lineage and different normalised names, so they are different teams; both are funded by TETFund (F1), so they share a Nigerian funder."
+    },
+    {
+      "pair": ["W1003", "W1004"],
+      "band": "very similar",
+      "cross_funder": true,
+      "why": "Near copies of the same cowpea drought study by different authors at University of Lagos (I10) and Ahmadu Bello University (I11), which are unrelated; W1003 has PTDF (F2) and W1004 has TETFund (F1), and the only funder they share is the Gates Foundation (F90), which is not Nigerian and is ignored, so they share no Nigerian funder."
+    }
+  ],
+  "not_reported_pairs": [
+    {
+      "pair": ["W1005", "W1006"],
+      "reason": "same team: shared author",
+      "why": "Near copies of the same cassava peel biochar study; author A502 is on both papers (listed at University of Ibadan on W1005 and at University of Nigeria, Nsukka on W1006), so rule 4a applies even though the institutions differ."
+    },
+    {
+      "pair": ["W1007", "W1008"],
+      "reason": "same team: lineage (teaching hospital and its university)",
+      "why": "Near copies of the same pre-eclampsia study; W1007 is from University of Ilorin Teaching Hospital (I31, lineage I31 and I14) and W1008 is from University of Ilorin (I14), so the id of W1008's institution appears in the lineage of W1007's institution (rule 4c, parent and child); there are no shared authors, no shared institution ids and the normalised names differ."
+    }
+  ],
+  "note": "Every other pair of kept studies (24 of the 28 pairs) is expected to be not reported because the studies are on different topics and their similarity is low (the reviewer's own check puts every such pair below 0.20, far under the 0.30 reporting floor). No expectation here relies on two institutions merely sharing a parent: the only lineage case (W1007 and W1008) is a direct parent and child link. The three filtered records must not appear in any reported pair and must not affect the TF-IDF fit."
+}
