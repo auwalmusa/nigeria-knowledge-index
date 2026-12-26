@@ -1,13 +1,21 @@
-/* Nigeria Knowledge Index, version 0.1. Pages use the Nigerian Design System (assets/nds).
-   Record: data/works.json, a snapshot from OpenAlex. Link: references, citations,
-   related works, institutions and funders joined by their OpenAlex identifiers.
-   Use: "Match a problem" ranks studies, institutions and researchers for a problem. */
+/* Nigeria Knowledge Index, version 0.2. Pages use the Nigerian Design System (assets/nds).
+   Four steps: Reuse, Link, Translate, Use.
+   Reuse: data/works.json, records that already exist in OpenAlex (NIRIS, NERD, NAPiD, TETFund and NOTAP later).
+   Link: references, citations, related works, institutions and funders joined by their OpenAlex identifiers.
+   Translate: plain-language summaries (planned; they need editors).
+   Use: one search for studies, researchers, institutions or funders, and "Match a problem",
+   which checks whether Nigeria has already worked on a planned study. */
 {
 const view = document.getElementById('view');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fmt = n => Number(n || 0).toLocaleString('en-GB');
 const niceDate = s => { const [y, m, d] = String(s || '').split('-').map(Number); return y ? new Date(y, m - 1, d).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) : ''; };
-const state = {q: '', ch: '', since: '', oa: false, sort: 'rel', match: ''};
+const state = {q: '', ch: '', since: '', oa: false, sort: 'rel', match: '', scope: 'studies', filters: false};
+const SCOPES = [['studies', 'Studies'], ['researchers', 'Researchers'], ['institutions', 'Institutions'], ['funders', 'Funders']];
+const HINTS = {studies: 'Search studies, for example solar mini-grid', researchers: 'Find researchers by topic, for example aflatoxin', institutions: 'Find institutions by topic, for example flooding', funders: 'Find funders by topic, for example malaria'};
+const roomy = matchMedia('(min-width: 600px)');
+const hint = () => roomy.matches ? HINTS[state.scope] : 'Type a topic';
+const matchHint = () => roomy.matches ? 'Describe the study you plan, in one sentence' : 'Describe your planned study';
 let W = [], T = {insts: [], funders: []}, M = {}, byId = new Map(), citedBy = new Map(), CH = new Map();
 let postings = new Map(), docLen = [], avgLen = 1, vocab = [], shown = 20;
 
@@ -118,50 +126,156 @@ const panel = (title, body, hint) => `<section class="nki-panel"><h2 class="nki-
 const setTitle = t => { document.title = (t ? t + ' | ' : '') + 'Nigeria Knowledge Index'; };
 
 /* ---------- views ---------- */
-function home() {
-  setTitle('');
-  const tot = M.totals || {};
-  const rows = M.challenges.map(([s, n]) => [`#${s}`, n, tot[s] || 0]).sort((a, b) => b[2] - a[2]);
-  const chOpts = [['', 'All challenges'], ...M.challenges.map(([s, n]) => [s, n]), ['tf', 'Funded by TETFund']];
-  view.innerHTML = `
-  <h1 class="nki-h1">Nigerian research, organised by the problems it addresses</h1>
-  <p class="nki-lead">Search ${fmt(W.length)} studies about Nigeria's national challenges, see who is working on each one, and follow the links between studies, institutions and funders.</p>
-  <div class="nki-search">
-    <form class="nds-text-input nds-text-input--search" role="search" id="sform">
-      <label class="nds-text-input__label" for="q">Search studies</label>
-      <div class="nds-text-input__control-wrap">
-        <input class="nds-text-input__control" type="search" id="q" autocomplete="off" placeholder="Solar mini-grid, aflatoxin, Lassa fever" value="${esc(state.q)}">
-        <button type="submit" class="nds-text-input__search-action" aria-label="Search"><svg class="nds-text-input__search-icon" aria-hidden="true" focusable="false"><use href="#nds-icon-search"></use></svg></button>
-      </div>
-    </form>
-    <div class="nki-filters">
-      ${select('ch', 'Challenge', chOpts)}
-      ${select('since', 'Published', [['', 'Any year'], ['2020', 'Since 2020'], ['2024', 'Since 2024']])}
-      ${select('sort', 'Order', [['rel', 'Best match'], ['cited', 'Most cited'], ['new', 'Newest']])}
-      <div class="nds-checkbox"><input class="nds-checkbox__input" type="checkbox" id="oa"${state.oa ? ' checked' : ''}><label class="nds-checkbox__label" for="oa"><span class="nds-checkbox__control" aria-hidden="true"></span><span class="nds-checkbox__text">Free to read only</span></label></div>
+const active = () => tokens(state.q).length > 0 || !!state.ch || !!state.since || state.oa;
+const nActive = () => [state.ch, state.since, state.oa].filter(Boolean).length;
+const filterLabel = () => state.filters ? 'Hide filters' : (nActive() ? `Filters (${nActive()})` : 'Add filters');
+const filterToggle = () => `<button type="button" class="nki-linkbtn" id="ftoggle" aria-expanded="${state.filters}" aria-controls="filters">${filterLabel()}</button>`;
+const mark = cls => `<svg class="${cls}" viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false"><rect x="2" y="2" width="44" height="44" rx="8" stroke="currentColor" stroke-width="3"/><path d="M16 18L24 32L32 18Z" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="18" r="4.5" fill="currentColor"/><circle cx="32" cy="18" r="4.5" fill="currentColor"/><circle cx="24" cy="32" r="4.5" fill="currentColor"/></svg>`;
+const EXAMPLES = ['solar mini-grid', 'aflatoxin maize', 'Lassa fever', 'flooding', 'out-of-school children'];
+const STEPS = () => [
+  ['Reuse', 'Reads records that already exist: OpenAlex today; NIRIS, NERD and NAPiD, TETFund grants, NOTAP patents and NigeriaRxiv next.', badge('OpenAlex connected', 'success')],
+  ['Link', 'Joins each study to its authors, institution, funder, grant and national challenge.', badge('Working', 'success')],
+  ['Translate', 'Short summaries in plain language, for readers outside the field.', badge('Planned', 'warning')],
+  ['Use', 'Answers for researchers, funders, entrepreneurs and the Ministry.', badge('Working', 'success')]];
+const steps = () => `<ol class="nki-steps">${STEPS().map(([t, x, b], i) => `<li class="nki-step"><span class="nki-step__n">Step ${i + 1}</span><h3 class="nki-h3">${t}</h3><p>${x}</p>${b}</li>`).join('')}</ol>`;
+
+function searchBar(big) {
+  return `<form class="nki-bigsearch${big ? '' : ' nki-bigsearch--compact'}" role="search" id="sform">
+    <div class="nki-bigsearch__scope">
+      <label class="nds-sr-only" for="scope">Search for</label>
+      <select id="scope">${SCOPES.map(([v, t]) => `<option value="${v}"${state.scope === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      <svg class="nki-bigsearch__caret" aria-hidden="true" focusable="false"><use href="#nds-icon-caret"></use></svg>
     </div>
-  </div>
-  ${tryButtons('data-ex', ['solar mini-grid', 'aflatoxin maize', 'Lassa fever', 'flooding', 'out-of-school children', 'oil spill remediation'])}
-  <div class="nki-grid">
-    <section aria-labelledby="rh"><h2 class="nki-h2" id="rh">Results</h2><p class="nki-hint" id="rcount" role="status"></p><div id="results"></div></section>
-    <aside>${panel('Studies about Nigeria, by challenge', bars(rows, rows[0][2]), 'Every study in OpenAlex with a Nigerian institution that mentions Nigeria, tagged to a challenge automatically.')}</aside>
-  </div>`;
-  const q = document.getElementById('q');
-  let timer;
-  q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { state.q = q.value; shown = 20; results(); }, 120); });
-  document.getElementById('sform').addEventListener('submit', e => { e.preventDefault(); state.q = q.value; results(); });
-  for (const id of ['ch', 'since', 'sort']) document.getElementById(id).addEventListener('change', e => { state[id] = e.target.value; shown = 20; results(); });
-  document.getElementById('oa').addEventListener('change', e => { state.oa = e.target.checked; shown = 20; results(); });
-  view.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => { q.value = state.q = b.dataset.ex; state.sort = 'rel'; document.getElementById('sort').value = 'rel'; shown = 20; results(); }));
-  results();
+    <label class="nds-sr-only" for="q">Search words</label>
+    <input class="nki-bigsearch__input" type="search" id="q" autocomplete="off" enterkeyhint="search" placeholder="${esc(hint())}" value="${esc(state.q)}">
+    <button type="submit" class="nds-button nds-button--primary nds-button--md nki-bigsearch__go">${icon('search')}<span class="nki-bigsearch__label">Search</span></button>
+  </form>`;
 }
 
+function filterRow() {
+  const chOpts = [['', 'All challenges'], ...M.challenges.map(([s, n]) => [s, n]), ['tf', 'Funded by TETFund']];
+  return `<div class="nki-filters" id="filters"${state.filters ? '' : ' hidden'}>
+    ${select('ch', 'National challenge', chOpts)}
+    ${select('since', 'Published', [['', 'Any year'], ['2020', 'Since 2020'], ['2024', 'Since 2024']])}
+    ${select('sort', 'Order', [['rel', 'Best match'], ['cited', 'Most cited'], ['new', 'Newest']])}
+    <div class="nds-checkbox"><input class="nds-checkbox__input" type="checkbox" id="oa"${state.oa ? ' checked' : ''}><label class="nds-checkbox__label" for="oa"><span class="nds-checkbox__control" aria-hidden="true"></span><span class="nds-checkbox__text">Free to read only</span></label></div>
+  </div>`;
+}
+
+function hero() {
+  return `<section class="nki-hero" aria-labelledby="hero-h">
+    ${mark('nki-hero__mark')}
+    <h1 class="nki-hero__title" id="hero-h">Nigeria Knowledge Index</h1>
+    <p class="nki-hero__tag">Find Nigerian research, the people behind it and who paid for it.</p>
+    <div class="nds-tabs nds-tabs--enhanced nki-modes">
+      <div class="nds-tabs__bar"><div class="nds-tabs__list" role="tablist" aria-label="What do you want to do?">
+        <button type="button" class="nds-tabs__tab" role="tab" id="t-search" aria-selected="true" aria-controls="p-search" tabindex="0">Search</button>
+        <button type="button" class="nds-tabs__tab" role="tab" id="t-match" aria-selected="false" aria-controls="p-match" tabindex="-1">Match a problem</button>
+      </div></div>
+      <div class="nds-tabs__panel" role="tabpanel" id="p-search" aria-labelledby="t-search">
+        ${searchBar(true)}
+        <div class="nki-under">${filterToggle()}<span class="nki-under__facts">${fmt(W.length)} studies · ${M.challenges.length} national challenges · ${M.refresh === 'nightly' ? 'refreshed every night' : 'snapshot of ' + esc(niceDate(M.harvested))}</span></div>
+        ${filterRow()}
+        ${tryButtons('data-ex', EXAMPLES)}
+      </div>
+      <div class="nds-tabs__panel" role="tabpanel" id="p-match" aria-labelledby="t-match" hidden>
+        <form class="nki-bigsearch" id="hmform">
+          <label class="nds-sr-only" for="hm">Describe the study you plan</label>
+          <input class="nki-bigsearch__input" type="search" id="hm" autocomplete="off" enterkeyhint="go" placeholder="${esc(matchHint())}" value="${esc(state.match)}">
+          <button type="submit" class="nds-button nds-button--primary nds-button--md nki-bigsearch__go">${icon('search')}<span class="nki-bigsearch__label">Check</span></button>
+        </form>
+        <p class="nki-under nki-under__facts">Has Nigeria already done this? See the closest studies and the people behind them, before you start or fund it.</p>
+      </div>
+    </div>
+  </section>`;
+}
+
+function homeBelow() {
+  const tot = M.totals || {};
+  const tiles = M.challenges.map(([s, n, sdg]) => [s, n, sdg, tot[s] || 0]).sort((a, b) => b[3] - a[3]);
+  return `
+  <section class="nki-section" aria-labelledby="uses-h">
+    <h2 class="nki-h2" id="uses-h">What you can do</h2>
+    <div class="nki-uses">
+      <a class="nki-use" href="#match"><span class="nki-use__k">Researchers</span><span class="nki-use__t">Check before you start</span><span class="nki-use__x">Describe a planned study and see whether Nigeria has already done it, and who did.</span></a>
+      <a class="nki-use" href="#funder-f4320325463"><span class="nki-use__k">Funders</span><span class="nki-use__t">See what TETFund paid for</span><span class="nki-use__x">${fmt(tot.tetfund)} studies with a Nigerian author record TETFund funding in OpenAlex.</span></a>
+      <a class="nki-use" href="#home" data-scope="researchers"><span class="nki-use__k">Entrepreneurs</span><span class="nki-use__t">Find the experts</span><span class="nki-use__x">Search a topic and get the Nigerian researchers and institutions who work on it.</span></a>
+    </div>
+  </section>
+  <section class="nki-section" aria-labelledby="ch-h">
+    <h2 class="nki-h2" id="ch-h">Browse by national challenge</h2>
+    <p class="nki-hint">Studies about Nigeria in OpenAlex, by challenge, on ${esc(niceDate(M.harvested))}.</p>
+    <ul class="nki-tiles">${tiles.map(([s, n, sdg, c]) => `<li><a class="nki-tile" href="#${esc(s)}"><span class="nki-tile__n">${esc(n)}</span><span class="nki-tile__c">${fmt(c)} studies · ${esc(sdg)}</span></a></li>`).join('')}</ul>
+  </section>
+  <section class="nki-section" aria-labelledby="how-h">
+    <h2 class="nki-h2" id="how-h">How it works</h2>
+    <p class="nki-hint">The index collects nothing new. It reuses records that already exist and links them.</p>
+    ${steps()}
+    <p class="nki-meta"><a href="#sources">Sources, method and limits</a></p>
+  </section>`;
+}
+
+function home() {
+  const on = active();
+  setTitle(on ? (state.q ? short(state.q, 6) : 'Search') : '');
+  view.innerHTML = on ? `
+    <div class="nki-topbar">
+      ${searchBar(false)}
+      <div class="nki-under">${filterToggle()}<button type="button" class="nki-linkbtn" id="clear">Clear search</button></div>
+      ${filterRow()}
+    </div>
+    <div class="nki-grid">
+      <section aria-labelledby="rh"><h1 class="nki-h2" id="rh">Results</h1><p class="nki-hint" id="rcount" role="status"></p><div id="results"></div></section>
+      <aside id="facets"></aside>
+    </div>` : hero() + homeBelow();
+  const q = document.getElementById('q'), sc = document.getElementById('scope'), ft = document.getElementById('ftoggle');
+  const refresh = () => { shown = 20; ft.textContent = filterLabel(); if (on) results(); else if (active()) home(); };
+  document.getElementById('sform').addEventListener('submit', e => {
+    e.preventDefault(); state.q = q.value; shown = 20;
+    if (on) results(); else if (active()) { home(); document.getElementById('q')?.focus(); } else q.focus();
+  });
+  sc.addEventListener('change', () => { state.scope = sc.value; q.placeholder = hint(); shown = 20; if (on) results(); else q.focus(); });
+  if (on) { let timer; q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { state.q = q.value; shown = 20; results(); }, 150); }); }
+  ft.addEventListener('click', () => { state.filters = !state.filters; document.getElementById('filters').hidden = !state.filters; ft.setAttribute('aria-expanded', String(state.filters)); ft.textContent = filterLabel(); });
+  for (const id of ['ch', 'since', 'sort']) document.getElementById(id).addEventListener('change', e => { state[id] = e.target.value; refresh(); });
+  document.getElementById('oa').addEventListener('change', e => { state.oa = e.target.checked; refresh(); });
+  document.getElementById('clear')?.addEventListener('click', () => { Object.assign(state, {q: '', ch: '', since: '', oa: false, sort: 'rel', filters: false}); home(); document.getElementById('q').focus(); });
+  view.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => { Object.assign(state, {q: b.dataset.ex, sort: 'rel'}); shown = 20; home(); }));
+  if (!on) {
+    const tabs = [...view.querySelectorAll('.nki-modes [role=tab]')];
+    const pick = t => tabs.forEach(x => { const sel = x === t; x.setAttribute('aria-selected', String(sel)); x.tabIndex = sel ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !sel; });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => { pick(t); document.getElementById(t.id === 't-match' ? 'hm' : 'q').focus(); });
+      t.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; pick(n); n.focus(); e.preventDefault();
+      });
+    });
+    document.getElementById('hmform').addEventListener('submit', e => { e.preventDefault(); state.match = document.getElementById('hm').value; location.hash = 'match'; });
+    view.querySelector('[data-scope]').addEventListener('click', e => { e.preventDefault(); state.scope = sc.value = 'researchers'; q.placeholder = hint(); scrollTo(0, 0); q.focus(); });
+  }
+  if (on) results();
+}
+
+function people(arr) {
+  const m = new Map();
+  arr.forEach(w => (w.au || []).forEach(a => {
+    const nig = (a[2] || []).find(i => inst(i)[2] === 'NG');
+    if (nig === undefined) return;
+    const key = a[1] || a[0];
+    const p = m.get(key) || {name: a[0], orcid: a[1], inst: nig, n: 0};
+    p.n++; m.set(key, p);
+  }));
+  return [...m.values()].sort((a, b) => b.n - a.n);
+}
+const peopleList = ppl => ppl.length ? `<ol class="nki-people">${ppl.map(p => `<li><span>${esc(p.name)}${p.orcid ? `<a class="nki-orcid" href="https://orcid.org/${esc(p.orcid)}" aria-label="ORCID iD of ${esc(p.name)}">iD</a>` : ''}<br><a class="nki-count" href="${instHref(p.inst)}">${esc(inst(p.inst)[0])}</a></span><b>${p.n} ${p.n === 1 ? 'study' : 'studies'}</b></li>`).join('')}</ol>` : '<p class="nki-empty">None found.</p>';
+
 function results() {
-  const box = document.getElementById('results'), head = document.getElementById('rh'), count = document.getElementById('rcount');
+  const box = document.getElementById('results'), head = document.getElementById('rh'), count = document.getElementById('rcount'), side = document.getElementById('facets');
   if (!box) return;
   const hasQ = tokens(state.q).length > 0;
   const s = hasQ ? score(state.q, true) : null;
-  let idx = W.map((_, i) => i).filter(i => {
+  const idx = W.map((_, i) => i).filter(i => {
     const w = W[i];
     if (s && s[i] <= 0) return false;
     if (state.ch === 'tf' ? !w.tf : state.ch && !(w.ch || []).includes(state.ch)) return false;
@@ -171,11 +285,42 @@ function results() {
   });
   const sort = !hasQ && state.sort === 'rel' ? 'cited' : state.sort;
   idx.sort(sort === 'rel' ? (a, b) => s[b] - s[a] : sort === 'cited' ? (a, b) => W[b].c - W[a].c : (a, b) => byNew(W[a], W[b]));
-  const filtered = hasQ || state.ch || state.since || state.oa;
-  head.textContent = filtered ? 'Results' : 'Most-cited studies in this index';
-  count.textContent = filtered ? `${fmt(idx.length)} ${idx.length === 1 ? 'study' : 'studies'} found` : `Showing the most cited first. Search or filter to narrow the list.`;
-  box.innerHTML = list(idx.slice(0, shown).map(i => W[i])) + (idx.length > shown ? `<button type="button" class="nds-button nds-button--secondary nds-button--md nki-more" id="more">Show 20 more</button>` : '');
-  document.getElementById('more')?.addEventListener('click', () => { shown += 20; results(); });
+  const about = hasQ ? ` for “${esc(short(state.q, 8))}”` : '';
+  if (state.scope === 'studies') {
+    head.innerHTML = `Studies${about}`;
+    count.textContent = idx.length ? `${fmt(idx.length)} ${idx.length === 1 ? 'study' : 'studies'} found` : 'No studies match. Try fewer or simpler words.';
+    box.innerHTML = list(idx.slice(0, shown).map(i => W[i])) + (idx.length > shown ? `<button type="button" class="nds-button nds-button--secondary nds-button--md nki-more" id="more">Show 20 more</button>` : '');
+    document.getElementById('more')?.addEventListener('click', () => { shown += 20; results(); });
+  } else {
+    const top = idx.slice(0, 400).map(i => W[i]);
+    const basis = `from the ${fmt(top.length)} closest ${top.length === 1 ? 'study' : 'studies'}`;
+    if (state.scope === 'researchers') {
+      const ppl = people(top);
+      head.innerHTML = `Researchers${about}`;
+      count.textContent = `${fmt(ppl.length)} Nigerian-based researchers ${basis}, by number of studies.`;
+      box.innerHTML = `<div class="nki-panel">${peopleList(ppl.slice(0, 30))}</div>`;
+    } else if (state.scope === 'institutions') {
+      const rows = counts(top, w => ngInsts(w));
+      head.innerHTML = `Institutions${about}`;
+      count.textContent = `${fmt(rows.length)} Nigerian institutions ${basis}.`;
+      box.innerHTML = table('Institutions', rows.slice(0, 30), instHref, i => inst(i)[0], 'Institution');
+    } else {
+      const rows = counts(top, w => w.fd || []);
+      head.innerHTML = `Funders${about}`;
+      count.textContent = rows.length ? `${fmt(rows.length)} funders named ${basis}. Most Nigerian studies name no funder.` : 'None of the closest studies names a funder.';
+      box.innerHTML = table('Funders', rows.slice(0, 30), funderHref, i => funder(i)[0], 'Funder');
+    }
+  }
+  const chs = counts(idx.map(i => W[i]), w => w.ch || []);
+  const tf = idx.filter(i => W[i].tf).length;
+  const facet = (v, label, n) => `<li><button type="button" class="nki-facet${state.ch === v ? ' nki-facet--on' : ''}" data-ch="${esc(v)}" aria-pressed="${state.ch === v}"><span>${esc(label)}</span><span>${fmt(n)}</span></button></li>`;
+  side.innerHTML = idx.length ? panel('Narrow by challenge', `<ul class="nki-facets">${chs.map(([c, n]) => facet(c, chName(c), n)).join('')}${tf ? facet('tf', 'Funded by TETFund', tf) : ''}</ul>`, 'Counts in these results. Choose one to narrow; choose it again to undo.') : '';
+  side.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => {
+    state.ch = state.ch === b.dataset.ch ? '' : b.dataset.ch;
+    const sel = document.getElementById('ch'); if (sel) sel.value = state.ch;
+    const ft = document.getElementById('ftoggle'); if (ft) ft.textContent = filterLabel();
+    shown = 20; results();
+  }));
 }
 
 function challenge(slug) {
@@ -315,15 +460,17 @@ function funderView(fid) {
 function match() {
   setTitle('Match a problem');
   view.innerHTML = `
-  <h1 class="nki-h1">Match a problem to Nigerian research</h1>
-  <p class="nki-lead">Describe a problem in plain words. The index finds the studies that share its words, then ranks the Nigerian institutions and researchers behind them. This version matches words; a later one will match by meaning.</p>
+  <p class="nki-overline">Match a problem</p>
+  <h1 class="nki-h1">Has Nigeria already done this?</h1>
+  <p class="nki-lead">Describe the study you plan, or the problem you want solved, in plain words. The index finds the closest Nigerian studies and the institutions and researchers behind them, so you can build on the work or team up instead of repeating it.</p>
   <form id="mform" class="nki-match">
     <div class="nds-textarea">
-      <div class="nds-textarea__label-row"><label class="nds-textarea__label" for="mq">Describe your problem</label></div>
+      <div class="nds-textarea__label-row"><label class="nds-textarea__label" for="mq">Describe the study or problem</label></div>
       <textarea class="nds-textarea__control" id="mq" rows="4" aria-describedby="mq-hint">${esc(state.match)}</textarea>
       <p class="nds-textarea__hint" id="mq-hint">One or two sentences. For example: cut tomato losses between farm and market.</p>
     </div>
-    <div class="nki-actions" style="margin-bottom:0"><button class="nds-button nds-button--primary nds-button--md" type="submit">Find matches</button></div>
+    <div class="nki-actions" style="margin-bottom:0"><button class="nds-button nds-button--primary nds-button--md" type="submit">Check</button></div>
+    <p class="nki-hint">Today it searches the OpenAlex records and matches words; theses from NERD and NAPiD, TETFund grants and NOTAP patents join once their owners connect them.</p>
   </form>
   ${tryButtons('data-mx', ['Cut tomato losses between farm and market', 'Keep rural health centres powered at night', 'A cheap test for aflatoxin in stored maize'])}
   <div id="mres" aria-live="polite"></div>`;
@@ -341,40 +488,47 @@ function matches() {
   const top = W.map((_, i) => i).filter(i => s[i] > 0).sort((a, b) => s[b] - s[a]).slice(0, 40).map(i => W[i]);
   if (!top.length) { box.innerHTML = '<p class="nki-empty">No studies in this version share those words. Try simpler words.</p>'; return; }
   const ng = counts(top, w => ngInsts(w));
-  const people = new Map();
-  top.forEach(w => (w.au || []).forEach(a => {
-    const nig = (a[2] || []).find(i => inst(i)[2] === 'NG');
-    if (nig === undefined) return;
-    const key = a[1] || a[0];
-    const p = people.get(key) || {name: a[0], orcid: a[1], inst: nig, n: 0};
-    p.n++; people.set(key, p);
-  }));
-  const ppl = [...people.values()].sort((a, b) => b.n - a.n).slice(0, 10);
+  const ppl = people(top).slice(0, 10);
   box.innerHTML = `
   <div class="nki-grid">
-    ${panel('Most related studies', list(top.slice(0, 12)))}
+    ${panel('Closest Nigerian studies', list(top.slice(0, 12)), 'Read these first: if one already answers your question, build on it.')}
     <div class="nki-stack">
       ${panel('Institutions working on it', table('Institutions working on this problem', ng.slice(0, 10), instHref, i => inst(i)[0], 'Institution'), 'From the 40 closest studies.')}
-      ${panel('Researchers to contact', `<ol class="nki-people">${ppl.map(p => `<li><span>${esc(p.name)}${p.orcid ? `<a class="nki-orcid" href="https://orcid.org/${esc(p.orcid)}" aria-label="ORCID iD of ${esc(p.name)}">iD</a>` : ''}<br><span class="nki-count">${esc(inst(p.inst)[0])}</span></span><b>${p.n}</b></li>`).join('')}</ol>`, 'Nigerian-based authors who appear most often in the 40 closest studies.')}
+      ${panel('Researchers who have worked on it', peopleList(ppl), 'Nigerian-based authors who appear most often in the 40 closest studies: possible partners.')}
     </div>
   </div>`;
 }
 
 function sources() {
-  setTitle('Sources and method');
+  setTitle('How it works');
   const rows = [
     ['OpenAlex', `Research worldwide; ${fmt(M.openalexNigeria)} works with a Nigerian institution`, badge('Connected', 'success', 'success'), `${fmt(W.length)} records, ${M.refresh === 'nightly' ? 'refreshed every night, last on' : 'taken on'} ${esc(niceDate(M.harvested))}`],
     ['NigeriaRxiv', 'Nigerian preprints, with DOIs', badge('Ready to connect', 'info', 'info'), 'Through its OAI-PMH feed; no records until the pilot opens'],
     ['NIRIS (NgREN)', 'University repositories: theses, papers, datasets', badge('Not connected'), 'Needs agreement with NgREN'],
     ['NERD and NAPiD', 'Student works, theses and indexed journals', badge('Not connected'), 'Needs agreement with the owners'],
-    ['NOTAP', 'Patents and technology transfer', badge('Not connected'), 'No public dataset yet'],
+    ['TETFund', 'Research grant awards', badge('Not connected'), 'Needs TETFund’s list of awards with grant numbers'],
+    ['NOTAP', 'Patents and technology transfer', badge('Not connected'), 'Needs NOTAP’s list of university inventions'],
   ];
   view.innerHTML = `
-  <h1 class="nki-h1">Sources and method</h1>
-  <p class="nki-lead">The index copies records, not full texts, and links every record back to its source.</p>
+  <p class="nki-overline">How it works</p>
+  <h1 class="nki-h1">Records become results in four steps</h1>
+  <p class="nki-lead">The index collects nothing new. It reuses records that already exist, links each study to the people, places and money behind it, and turns that into answers for researchers, funders, entrepreneurs and the Ministry. Every record links back to its source.</p>
+  ${steps()}
+  <div class="nki-two">
+    ${panel('What it is for', `<ul class="nki-list">
+      <li><b>Researchers and supervisors:</b> check whether Nigeria has already done or funded a study before it starts, and find partners in other universities.</li>
+      <li><b>Funders such as TETFund:</b> see what each grant produced, and which projects are ready for their next stage on the TRL 1 to 9 scale (planned).</li>
+      <li><b>Entrepreneurs and industry:</b> find the research, experts and institutions behind an idea, then an introduction through a technology transfer office.</li>
+      <li><b>Policy makers:</b> see who works on each national challenge, and where the gaps are.</li></ul>`)}
+    ${panel('How it fits with national systems', `<ul class="nki-list">
+      <li>NERD holds Nigeria’s academic records, and NAPiD indexes its journals.</li>
+      <li>RICC, the Ministry’s research commercialisation committee, is designing how research reaches the market.</li>
+      <li>The index is designed to link these records, not to replace or copy them. It reads metadata and abstracts only.</li>
+      <li>No public body has endorsed this prototype. Connections need each owner’s agreement.</li></ul>`)}
+  </div>
+  <h2 class="nki-h2 nki-block">Where the records come from</h2>
   <div class="nds-data-table nki-table nki-sources">
-    <p class="nds-data-table__caption" id="src-cap">Where the records come from</p>
-    <div class="nds-data-table__scroll" role="region" aria-labelledby="src-cap" tabindex="0"><table class="nds-data-table__table">
+    <div class="nds-data-table__scroll" role="region" aria-label="Where the records come from" tabindex="0"><table class="nds-data-table__table">
     <caption class="nds-sr-only">Where the records come from</caption>
     <thead><tr><th scope="col" class="nds-data-table__col--text nds-data-table__col--lead">Source</th><th scope="col" class="nds-data-table__col--text">What it holds</th><th scope="col" class="nds-data-table__col--text">Status</th><th scope="col" class="nds-data-table__col--text">In this version</th></tr></thead>
     <tbody>${rows.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div>
@@ -382,13 +536,13 @@ function sources() {
   <div class="nki-two">
     ${panel('How records were chosen', `<ul class="nki-list">
       <li>Each study has at least one author at a Nigerian institution, mentions Nigeria in its title or abstract, and has fewer than 40 authors.</li>
-      <li>A study joins a challenge through OpenAlex's Sustainable Development Goal tags (energy, food, water, climate, education, jobs) or through keywords (diseases, maternal health, oil pollution, security).</li>
+      <li>A study joins a challenge through OpenAlex’s Sustainable Development Goal tags (energy, food, water, climate, education, jobs) or through keywords (diseases, maternal health, oil pollution, security).</li>
       <li>For each challenge: up to 400 of the most-cited studies since 2010 and the 200 newest. Plus 600 studies that record TETFund funding.</li></ul>`)}
-    ${panel('Limits of version 0.1', `<ul class="nki-list">
+    ${panel('Limits of version 0.2', `<ul class="nki-list">
       <li>Tagging is automatic, so some studies sit under the wrong challenge. Moderators would correct this.</li>
-      <li>${M.refresh === 'nightly' ? 'It refreshes from OpenAlex every night, so new studies appear the next day.' : 'It is a snapshot, not live. The GitHub version refreshes every night.'}</li>
-      <li>Abstracts are shortened. Funders appear only where studies record them.</li>
-      <li>Plain-language summaries, translations and the shared problem registry need people to write and moderate them, so they come later.</li></ul>`)}
+      <li>${M.refresh === 'nightly' ? 'It refreshes from OpenAlex every night, so new studies appear the next day.' : 'This copy is a snapshot. The live site refreshes every night.'}</li>
+      <li>Matching uses words, not meaning, and funders appear only where studies record them.</li>
+      <li>Technology readiness levels and plain-language summaries need funders and editors, so they come later.</li></ul>`)}
   </div>`;
 }
 

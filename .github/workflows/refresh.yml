@@ -1,10 +1,12 @@
 name: Refresh the index
 
-# Every night: download fresh records from OpenAlex, rebuild the data files,
+# Every night, and whenever main changes: download fresh records from OpenAlex, rebuild the data files,
 # and publish the site on GitHub Pages. It can also be run by hand from the Actions tab.
 on:
   schedule:
     - cron: "17 2 * * *"   # 02:17 UTC, 03:17 in Nigeria
+  push:
+    branches: [main]       # publish as soon as a change is merged
   workflow_dispatch:
 
 permissions:

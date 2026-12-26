@@ -1,29 +1,38 @@
 # Nigeria Knowledge Index
 
-A searchable index of Nigerian research, organised by the national challenges it addresses, with links to the institutions, funders and results behind each study. A concept from [NigeriaRxiv](https://ngrxiv.org).
+Find Nigerian research, the people behind it and who paid for it, and check whether a study has already been done before you start. A concept from [NigeriaRxiv](https://ngrxiv.org). It is a prototype, not a government service, and no public body has endorsed it.
 
-**Live site:** https://auwalmusa.github.io/nigeria-knowledge-index/
+**Live site:** https://ngki.org (also at https://auwalmusa.github.io/nigeria-knowledge-index/)
 
-## What it does
+## What it is for
 
-- **Search** studies about Nigeria by challenge, year and free-to-read status.
-- **Challenge pages** show the Nigerian institutions working on each challenge, who funds it, and the most-cited and newest studies.
+Nigeria now stores its research: NERD holds the country's academic records and NAPiD indexes its journals. The index is designed to put those records to use by linking them, not to replace or copy them.
+
+- **Researchers and supervisors:** check whether Nigeria has already done or funded a study before it starts, and find partners in other universities.
+- **Funders such as TETFund:** see what each grant produced, and (planned) which projects are ready for their next stage on the TRL 1 to 9 scale.
+- **Entrepreneurs and industry:** find the research, experts and institutions behind an idea.
+- **Policy makers:** see who works on each national challenge, and where the gaps are.
+
+## What the site does today
+
+- **One search box** for studies, researchers, institutions or funders, with optional filters (national challenge, year, free to read) and a "Narrow by challenge" list beside the results.
+- **Match a problem:** describe a planned study in plain words and get the closest Nigerian studies and the researchers and institutions behind them.
+- **Challenge pages** show the Nigerian institutions working on each of ten national challenges, who funds them, and the most-cited and newest studies.
 - **Record pages** link each study to the studies it cites and that cite it, its authors' ORCID iDs and its funders.
-- **Match a problem** ranks studies, institutions and researchers for a problem described in plain words.
 - **Funders** shows what each funder, including TETFund, has paid for.
 
 ## How it works
 
-The index follows four steps: **Record, Link, Translate, Use**.
+Four steps: **Reuse, Link, Translate, Use**. The index collects nothing new; it reuses records that already exist.
 
-| Step | In this repository |
-|---|---|
-| Record | `harvest/harvest.py` downloads records from [OpenAlex](https://openalex.org) |
-| Link | `harvest/build.py` joins records by OpenAlex identifiers (studies, institutions, funders) |
-| Translate | Not yet: plain-language summaries need editors |
-| Use | `site/` is the website: search, challenge pages and Match a problem |
+| Step | In this repository | Status |
+|---|---|---|
+| Reuse | `harvest/harvest.py` downloads records from [OpenAlex](https://openalex.org) | OpenAlex connected; NIRIS, NERD and NAPiD, TETFund grants, NOTAP patents and NigeriaRxiv not yet |
+| Link | `harvest/build.py` joins records by OpenAlex identifiers (studies, institutions, funders) | Working |
+| Translate | Plain-language summaries | Planned: needs editors |
+| Use | `site/` is the website: search, Match a problem, challenge, record and funder pages | Working |
 
-Every night, `.github/workflows/refresh.yml` runs the two scripts and publishes `site/` on GitHub Pages.
+Every night, and whenever `main` changes, `.github/workflows/refresh.yml` runs the two scripts and publishes `site/` on GitHub Pages.
 
 The pages use the [Nigerian Design System](https://www.design.gov.ng) stylesheet (`site/assets/nds/`, MIT licence) and Inter served from `site/assets/fonts/`. The site is a concept, not a government service, so it carries no coat of arms and no official-website banner.
 
@@ -37,7 +46,7 @@ For each of ten national challenges (the NigeriaRxiv challenges), the most-cited
 |---|---|
 | OpenAlex | Connected |
 | NigeriaRxiv | Ready to connect through its OAI-PMH feed once the pilot opens |
-| NIRIS (NgREN), NERD and NAPiD, NOTAP | Not connected yet |
+| NIRIS (NgREN), NERD and NAPiD, TETFund grant awards, NOTAP | Not connected yet: each needs its owner's agreement |
 
 ## Running it yourself
 
