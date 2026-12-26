@@ -1,6 +1,6 @@
 # Nigeria Knowledge Index
 
-An open index of Nigerian research: who did the work, who funded it, and whether it has been done before.
+An open index that turns Nigerian research into results: check what has already been done, find the experts and partners behind it, and help funders and entrepreneurs take proven work further.
 
 [Auwal Musa](https://orcid.org/0000-0002-9356-9938)
 
