@@ -1,0 +1,223 @@
+{
+ "run": "2026-12-26",
+ "nigerianFunders": {
+  "F4320325463": "TETFund",
+  "F4320323779": "Covenant University",
+  "F4320335413": "PTDF",
+  "F4320317042": "Ahmadu Bello University",
+  "F4320335893": "Covenant University Centre for Research, Innovation and Discovery",
+  "F4320326534": "Federal University of Agriculture, Abeokuta",
+  "F4320326202": "University Of Nigeria Nsukka",
+  "F4320331656": "Federal University of Technology Akure",
+  "F4320329948": "Pan African Materials Institute",
+  "F4320330845": "Ekiti State University",
+  "F4320331157": "Adekunle Ajasin University",
+  "F4320337266": "Institute for Life and Earth Sciences, Pan African University",
+  "F4320324134": "Akwa Ibom State University",
+  "F4320331288": "Nigerian Institute of Medical Research",
+  "F4320323412": "African University of Science and Technology",
+  "F4320323624": "National Root Crops Research Institute",
+  "F4320331369": "Gombe State University",
+  "F4320329958": "Abubakar Tafawa Balewa Universty",
+  "F4320331049": "University of Lagos",
+  "F4320324719": "Adamawa State University, Mubi",
+  "F8281484196": "International Institute of Tropical Agriculture",
+  "F4320322996": "University of Ibadan",
+  "F4320328007": "Landmark University Centre for Research and Development",
+  "F4320327985": "Nigerian Communications Commission",
+  "F4320323391": "Cross River University of Technology",
+  "F4320326194": "Federal Ministry of Agriculture and Rural Development, Nigeria",
+  "F4320330992": "Obafemi Awolowo University",
+  "F4320332135": "University of Maiduguri",
+  "F4558646664": "Bowen University",
+  "F4320332069": "Babcock University",
+  "F4320325273": "Federal Ministry of Petroleum Resources",
+  "F6711936572": "Bayero University Kano",
+  "F4320335328": "Department of Petroleum Resources",
+  "F4320324942": "Bassir-Thomas Biomedical Foundation",
+  "F4320331022": "Department of Mathematical Sciences, Anchor University Lagos",
+  "F4320328609": "Ebonyi State University",
+  "F4320331752": "University of Uyo",
+  "F4320326196": "National Institute for Freshwater Fisheries Research",
+  "F4320324402": "Tony Elumelu Foundation",
+  "F2831217688": "Central and West Africa Implementation Science Alliance",
+  "F4320331820": "Rebuild Africa Foundation",
+  "F4714219198": "Metrovet",
+  "F5979562957": "Professor Ademola Ojo Emmanuel Foundation"
+ },
+ "corpus": {
+  "credited": 20371,
+  "compared": 16635,
+  "pairsCompared": 138353295,
+  "types": {
+   "article": 14670,
+   "conference-paper": 1145,
+   "review": 468,
+   "preprint": 298,
+   "book-chapter": 54
+  },
+  "yearMin": 1970,
+  "yearMax": 2026,
+  "yearMedian": 2023,
+  "share2019on": 0.864,
+  "nigerianInstitutions": 439,
+  "fundersAvailable": 43,
+  "fundersPresent": 39,
+  "multiFunderStudies": 1643,
+  "tetfundShare": 0.492
+ },
+ "bands": [
+  {
+   "lo": 0.3,
+   "hi": 0.35,
+   "same": 30,
+   "diff": 63
+  },
+  {
+   "lo": 0.35,
+   "hi": 0.4,
+   "same": 12,
+   "diff": 11
+  },
+  {
+   "lo": 0.4,
+   "hi": 0.45,
+   "same": 2,
+   "diff": 1
+  },
+  {
+   "lo": 0.45,
+   "hi": 0.5,
+   "same": 4,
+   "diff": 1
+  },
+  {
+   "lo": 0.5,
+   "hi": 0.55,
+   "same": 0,
+   "diff": 0
+  },
+  {
+   "lo": 0.55,
+   "hi": 0.6,
+   "same": 0,
+   "diff": 0
+  },
+  {
+   "lo": 0.6,
+   "hi": 0.65,
+   "same": 1,
+   "diff": 0
+  },
+  {
+   "lo": 0.65,
+   "hi": 0.7,
+   "same": 0,
+   "diff": 0
+  }
+ ],
+ "funderPairs": {
+  "crossFunderPairs": 76,
+  "involvingTetfund": 49,
+  "tetfundPartners": {
+   "Covenant University": 14,
+   "Ahmadu Bello University": 12,
+   "African University of Science and Technology": 4,
+   "Covenant University Centre for Research, Innovation and Discovery": 3,
+   "Ekiti State University": 3
+  },
+  "oneSideUniversityOnly": 72
+ },
+ "cutoffs": [
+  {
+   "cutoff": 0.25,
+   "pairs": 603,
+   "crossFunder": 389
+  },
+  {
+   "cutoff": 0.3,
+   "pairs": 125,
+   "crossFunder": 76
+  },
+  {
+   "cutoff": 0.35,
+   "pairs": 32,
+   "crossFunder": 13
+  },
+  {
+   "cutoff": 0.4,
+   "pairs": 9,
+   "crossFunder": 2
+  },
+  {
+   "cutoff": 0.45,
+   "pairs": 6,
+   "crossFunder": 1
+  },
+  {
+   "cutoff": 0.5,
+   "pairs": 1,
+   "crossFunder": 0
+  }
+ ],
+ "scope": {
+  "tetfundCompared": 8183,
+  "tetfundPairs": 95,
+  "tetfundVery": 9,
+  "stillAtLeastRelated": 39,
+  "stillVery": 7,
+  "meanChange": -0.032,
+  "largestDrop": 0.105
+ },
+ "sameTeam": {
+  "atLeastVery": 975,
+  "atLeast090": 60
+ },
+ "citations": [
+  {
+   "later": "W4408109571",
+   "earlier": "W3046063591",
+   "laterCitesEarlier": false
+  },
+  {
+   "later": "W7217064111",
+   "earlier": "W4206715928",
+   "laterCitesEarlier": false
+  },
+  {
+   "later": "W7242592328",
+   "earlier": "W4403115918",
+   "laterCitesEarlier": true
+  },
+  {
+   "later": "W4415732372",
+   "earlier": "W4291470609",
+   "laterCitesEarlier": false
+  },
+  {
+   "later": "W7162859905",
+   "earlier": "W2992299877",
+   "laterCitesEarlier": true
+  },
+  {
+   "later": "W4394916611",
+   "earlier": "W3154984475",
+   "laterCitesEarlier": true
+  },
+  {
+   "later": "W2996005632",
+   "earlier": "W2947226865",
+   "laterCitesEarlier": true
+  },
+  {
+   "later": "W7217064111",
+   "earlier": "W4286212447",
+   "laterCitesEarlier": false
+  },
+  {
+   "later": "W4404534744",
+   "earlier": "W2036623555",
+   "laterCitesEarlier": false
+  }
+ ]
+}

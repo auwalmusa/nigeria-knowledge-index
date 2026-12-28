@@ -89,6 +89,8 @@ python scan.py --ids ../results/scan-2026-12-26-ids.txt
 
 This downloads the 16,635 listed studies from OpenAlex and writes `site/data/scan.json`. Records in OpenAlex change over time, so a later run can differ slightly. The `credited` figure counts only the listed studies on such a rerun (16,635 rather than 20,371). On 26 December 2026 this command reproduced every pair, score, band, funder flag and count in the archive, with scikit-learn 1.5.2 and 1.9.1.
 
+The statistics reported in the preprint, including the sensitivity of the counts to the cut-off and to the scan's scope, are recomputed from the same list by running `python analysis/paper_stats.py` from the repository root, which writes `results/paper-stats-2026-12-26.json`.
+
 - Salton, G., & Buckley, C. (1988). Term-weighting approaches in automatic text retrieval. *Information Processing & Management*, 24(5), 513-523. https://doi.org/10.1016/0306-4573(88)90021-0
 - Garner, H. R., McIver, L. J., & Waitzkin, M. B. (2013). Research funding: Same work, twice the money? *Nature*, 493, 599-601. https://doi.org/10.1038/493599a
 
@@ -99,6 +101,8 @@ This downloads the 16,635 listed studies from OpenAlex and writes `site/data/sca
 ├── .github/workflows/
 │   ├── refresh.yml                 nightly harvest, build, scan and deploy
 │   └── test.yml                    tests on every pull request
+├── analysis/
+│   └── paper_stats.py              statistics reported in the preprint
 ├── assets/                         README figure
 ├── harvest/
 │   ├── harvest.py                  OpenAlex harvester

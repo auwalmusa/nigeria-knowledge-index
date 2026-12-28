@@ -17,8 +17,8 @@ identifiers:
 repository-code: "https://github.com/auwalmusa/nigeria-knowledge-index"
 url: "https://ngki.org"
 license: AGPL-3.0-or-later
-version: 0.2.0
-date-released: 2026-12-26
+version: 0.3.0
+date-released: 2026-12-28
 abstract: >-
   An open index of Nigerian research that links each study to its authors,
   institutions, funders and national challenges, with a nightly duplication
