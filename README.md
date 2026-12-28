@@ -128,10 +128,10 @@ The statistics reported in the preprint, including the sensitivity of the counts
   author    = {Musa, Auwal},
   title     = {Nigeria Knowledge Index},
   year      = {2026},
-  version   = {v0.2.0},
+  version   = {v0.3.0},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25665294},
-  url       = {https://doi.org/10.5281/zenodo.25665294}
+  doi       = {10.5281/zenodo.25701482},
+  url       = {https://doi.org/10.5281/zenodo.25701482}
 }
 ```
 
