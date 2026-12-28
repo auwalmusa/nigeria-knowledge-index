@@ -528,7 +528,7 @@ async function scanView() {
     <tbody>${funders.map(f => `<tr><th scope="row">${esc(f.name)}</th><td class="nds-data-table__cell--numeric">${fmt(f.n)}</td></tr>`).join('')}</tbody></table></div></div>`;
   view.innerHTML = `
   ${crumbs([['#funders', 'Funders']], 'Duplication scan')}
-  <p class="nki-overline">Duplication scan · version 0.2</p>
+  <p class="nki-overline">Duplication scan · version 0.3</p>
   <h1 class="nki-h1">Similar funded studies by different teams</h1>
   <p class="nki-lead">This scan compares the titles and abstracts of studies that record funding from a Nigerian funder, such as TETFund, PTDF or a university’s own research grant, and lists pairs by different teams that use very similar words. Similar is not the same: repeating a study in another place can be good science. Each pair is a prompt for experts to look, not a finding of wrongdoing.</p>
   ${figures([[fmt(S.scanned), 'studies credited to Nigerian funders compared'], [fmt(S.counts.very), 'pairs from different institutions are very similar'], [fmt(S.counts.related), 'more pairs are closely related'], [fmt(cross), 'of these pairs have no Nigerian funder in common']], `Source: OpenAlex, ${esc(niceDate(S.run))}. Automatic scan, not yet checked by subject experts.`)}
@@ -544,7 +544,7 @@ async function scanView() {
       <li>It marks a pair “Different funders” when the two studies share no Nigerian funder.</li>
       <li>The cut-offs were set by reading the pairs in each band.</li></ol>
       <p class="nki-hint">The method follows Garner and colleagues, who used text comparison to find overlapping awards among about half a million US grant summaries (<a href="https://doi.org/10.1038/493599a">Nature, 2013</a>). TF-IDF weighting comes from <a href="https://doi.org/10.1016/0306-4573(88)90021-0">Salton and Buckley, 1988</a>.</p>`)}
-    ${panel('Limits of version 0.2', `<ul class="nki-list">
+    ${panel('Limits of version 0.3', `<ul class="nki-list">
       <li>It sees only studies that record a Nigerian funder in OpenAlex. Much funded work does not, so the true overlap is likely higher.</li>
       <li>It compares words, not meaning. Studies that describe the same work in different words are missed.</li>
       <li>Similar is not the same. Each pair needs a subject expert to judge it.</li>
@@ -595,7 +595,7 @@ function sources() {
       <li>Each study has at least one author at a Nigerian institution and fewer than 40 authors. Studies in the ten challenges also mention Nigeria in their title or abstract; studies that record TETFund funding are included without that rule.</li>
       <li>A study joins a challenge through OpenAlex’s Sustainable Development Goal tags (energy, food, water, climate, education, jobs) or through keywords (diseases, maternal health, oil pollution, security).</li>
       <li>For each challenge: up to 400 of the most-cited studies since 2010 and the 200 newest. Plus 600 studies that record TETFund funding.</li></ul>`)}
-    ${panel('Limits of version 0.2', `<ul class="nki-list">
+    ${panel('Limits of version 0.3', `<ul class="nki-list">
       <li>Tagging is automatic, so some studies sit under the wrong challenge. Moderators would correct this.</li>
       <li>${M.refresh === 'nightly' ? 'It refreshes from OpenAlex every night, so new studies appear the next day.' : 'This copy is a snapshot. The live site refreshes every night.'}</li>
       <li>Matching uses words, not meaning, and funders appear only where studies record them.</li>
