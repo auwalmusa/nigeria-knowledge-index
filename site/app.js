@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
    Copyright (c) 2026 Auwal Musa. See LICENSE. */
-/* Nigeria Knowledge Index: client-side search and views over data/*.json. */
+/* Nigeria Knowledge Index: client-side search and views. Pages load only the data files they need
+   (see harvest/shards.py, which writes them). */
 {
 const view = document.getElementById('view');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -12,8 +13,8 @@ const HINTS = {studies: 'Search studies, for example solar mini-grid', researche
 const roomy = matchMedia('(min-width: 600px)');
 const hint = () => roomy.matches ? HINTS[state.scope] : 'Type a topic';
 const matchHint = () => roomy.matches ? 'Describe the study you plan, in one sentence' : 'Describe your planned study';
-let W = [], T = {insts: [], funders: []}, M = {}, byId = new Map(), citedBy = new Map(), CH = new Map();
-let postings = new Map(), docLen = [], avgLen = 1, vocab = [], shown = 20;
+let W = [], T = {insts: [], funders: []}, M = {}, byId = new Map(), CH = new Map();
+let postings = new Map(), avgLen = 1, shown = 20;
 
 /* ---------- search engine (BM25 over title, keywords, topic, abstract) ---------- */
 const STOP = new Set('a an the of and or in on for to with by from at as is are was were be been this that these those its it into than via among within'.split(' '));
@@ -21,27 +22,79 @@ const tokens = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0
   .replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length > 1 && !STOP.has(w))
   .map(w => w.length > 4 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w));
 
-function buildIndex() {
-  const tmp = new Map();
-  W.forEach((w, i) => {
-    const tf = new Map();
-    const add = (text, wt) => tokens(text).forEach(t => tf.set(t, (tf.get(t) || 0) + wt));
-    add(w.t, 3); add((w.kw || []).join(' '), 2); add(w.tp, 1.5); add(w.ab, 1);
-    let len = 0;
-    tf.forEach((v, t) => { len += v; if (!tmp.has(t)) tmp.set(t, []); tmp.get(t).push(i, v); });
-    docLen[i] = len;
-  });
-  postings = tmp;
-  avgLen = docLen.reduce((a, b) => a + b, 0) / Math.max(1, W.length);
-  vocab = [...postings.keys()].sort();
+/* ---------- data files: each is fetched once, when a page first needs it ---------- */
+class Updated extends Error {}  // the nightly refresh replaced the files while this page was open
+let files = new Map(), perFile = 16;
+async function getJSON(path, options) {
+  const res = await fetch(path, options);
+  if (!res.ok) throw new Error(path + ' ' + res.status);
+  return res.json();
+}
+function once(key, load) {
+  if (!files.has(key)) {
+    const mine = files;
+    mine.set(key, load().catch(e => { mine.delete(key); throw e; }));  // a failed download can be tried again
+  }
+  return files.get(key);
+}
+async function part(name) {
+  const build = M.build;
+  try {
+    const data = await getJSON(`data/s/${build}/${name}.json`);
+    if (M.build !== build) throw new Updated();
+    return data;
+  } catch (e) {
+    if (e instanceof Updated) throw e;
+    const now = await getJSON('data/meta.json', {cache: 'no-cache'}).catch(() => M);
+    if (now.build !== build) { if (M.build === build) useMeta(now); throw new Updated(); }
+    throw e;
+  }
+}
+function useMeta(meta) {
+  M = meta; files = new Map(); W = []; T = {insts: [], funders: []}; byId = new Map(); CH = new Map(); postings = new Map();
+  M.challenges.forEach(c => CH.set(c[0], c));
+  document.getElementById('nrec').textContent = `${fmt(M.records)} studies`;
+  document.getElementById('harv').textContent = (M.refresh === 'nightly' ? 'refreshed every night, last on ' : 'taken on ') + niceDate(M.harvested);
+}
+let wordFiles = new Set();
+const core = () => once('core', async () => {
+  const c = await part('core'), oa = new Set(c.oa), tf = new Set(c.tf);
+  W = c.id.map((id, i) => ({i, id: 'W' + id, y: c.y[i], d: c.d[i], c: c.c[i], len: c.len[i] / 2, ch: c.ch[i].map(n => M.challenges[n][0]), oa: oa.has(i), tf: tf.has(i)}));
+  W.forEach(w => byId.set(w.id, w));
+  avgLen = W.reduce((n, w) => n + w.len, 0) / Math.max(1, W.length);
+  perFile = c.per; wordFiles = new Set(c.words);
+});
+const links = () => once('links', async () => {  // institutions, funders and grant numbers of every study
+  const [l, t] = await Promise.all([part('links'), part('tables'), core()]);
+  T = t;
+  const seen = new Map();
+  canon = T.insts.map((x, i) => { const k = (x[0] || '').toLowerCase() + '|' + x[2]; if (!seen.has(k)) seen.set(k, i); return seen.get(k); });
+  W.forEach((w, i) => { w.in = l.in[i]; w.fd = l.fd[i]; w.aw = l.aw[i]; });
+});
+const people = () => once('people', async () => {
+  const [p] = await Promise.all([part('people'), core()]);
+  W.forEach((w, i) => { w.ng = p[i]; });
+});
+const rows = (kind, arr) => Promise.all([...new Set(arr.map(w => Math.floor(w.i / perFile)))].map(n =>
+  once(`${kind}-${n}`, async () => { (await part(`${kind}-${n}`)).forEach((x, j) => Object.assign(W[n * perFile + j], x)); })));
+const cards = arr => rows('c', arr);      // title, authors and journal, for a list of studies
+const details = arr => rows('d', arr);    // abstract and the rest, for one study's page
+const wordFile = t => [t.slice(0, 3), t.slice(0, 2)].find(k => wordFiles.has(k));
+async function words(query) {             // the parts of the search index that hold these words
+  await core();
+  await Promise.all([...new Set(tokens(query).map(wordFile).filter(Boolean))].map(k => once('t-' + k, async () => {
+    const group = await part('t-' + k);
+    for (const t in group) {
+      const p = group[t];
+      for (let j = 0, i = 0; j < p.length; j += 2) { i += p[j]; p[j] = i; p[j + 1] /= 2; }
+      postings.set(t, p);
+    }
+  })));
 }
 
 function expand(tok) {  // prefix-match the last (possibly incomplete) token
   if (postings.has(tok) || tok.length < 3) return [tok];
-  let lo = 0, hi = vocab.length;
-  while (lo < hi) { const m = (lo + hi) >> 1; vocab[m] < tok ? lo = m + 1 : hi = m; }
-  const out = [];
-  for (let i = lo; i < vocab.length && vocab[i].startsWith(tok) && out.length < 25; i++) out.push(vocab[i]);
+  const out = [...postings.keys()].filter(t => t.startsWith(tok)).sort().slice(0, 25);
   return out.length ? out : [tok];
 }
 
@@ -54,7 +107,7 @@ function score(query, prefix) {
       const df = p.length / 2, idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
       for (let j = 0; j < p.length; j += 2) {
         const i = p[j], f = p[j + 1];
-        s[i] += idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * docLen[i] / avgLen));
+        s[i] += idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * W[i].len / avgLen));
       }
     });
   });
@@ -65,7 +118,7 @@ function score(query, prefix) {
 const inst = i => T.insts[i] || ['', '', '', ''];
 const funder = i => T.funders[i] || ['', ''];
 let canon = [];  // institutions merged by name (OpenAlex can hold duplicate ids)
-const ngInsts = w => [...new Set((w.au || []).flatMap(a => a[2] || []).filter(i => inst(i)[2] === 'NG').map(i => canon[i] ?? i))];
+const ngInsts = w => [...new Set((w.in || []).filter(i => inst(i)[2] === 'NG').map(i => canon[i] ?? i))];
 const authorsShort = w => {
   const names = (w.au || []).map(a => a[0]);
   return esc(names.slice(0, 3).join(', ')) + (w.an > 3 ? ` and ${w.an - 3} more` : '');
@@ -170,7 +223,7 @@ function hero() {
       </div></div>
       <div class="nds-tabs__panel" role="tabpanel" id="p-search" aria-labelledby="t-search">
         ${searchBar(true)}
-        <div class="nki-under">${filterToggle()}<span class="nki-under__facts">A sample of ${fmt(W.length)} studies · ${M.challenges.length} national challenges · ${M.refresh === 'nightly' ? 'refreshed every night' : 'snapshot of ' + esc(niceDate(M.harvested))}</span></div>
+        <div class="nki-under">${filterToggle()}<span class="nki-under__facts">A sample of ${fmt(M.records)} studies · ${M.challenges.length} national challenges · ${M.refresh === 'nightly' ? 'refreshed every night' : 'snapshot of ' + esc(niceDate(M.harvested))}</span></div>
         ${filterRow()}
         ${tryButtons('data-ex', EXAMPLES)}
       </div>
@@ -188,21 +241,21 @@ function hero() {
 
 function homeBelow() {
   const tot = M.totals || {};
-  const here = new Map(counts(W, w => w.ch || []));
+  const here = M.counts.challenges;
   const tiles = M.challenges.map(([s, n, sdg]) => [s, n, sdg, tot[s] || 0]).sort((a, b) => b[3] - a[3]);
   return `
   <section class="nki-section" aria-labelledby="uses-h">
     <h2 class="nki-h2" id="uses-h">What you can do</h2>
     <div class="nki-uses">
       <a class="nki-use" href="#match"><span class="nki-use__k">Researchers</span><span class="nki-use__t">Look before you start</span><span class="nki-use__x">Describe a planned study and see the closest earlier Nigerian studies in this index, and who did them.</span></a>
-      <a class="nki-use" href="#funder-f4320325463"><span class="nki-use__k">Funders</span><span class="nki-use__t">See what TETFund paid for</span><span class="nki-use__x">${fmt(tot.tetfund)} studies in OpenAlex record TETFund funding. ${fmt(W.filter(w => w.tf).length)} of them are here to search.</span></a>
+      <a class="nki-use" href="#funder-f4320325463"><span class="nki-use__k">Funders</span><span class="nki-use__t">See what TETFund paid for</span><span class="nki-use__x">${fmt(tot.tetfund)} studies in OpenAlex record TETFund funding. ${fmt(M.counts.tetfund)} of them are here to search.</span></a>
       <a class="nki-use" href="#home" data-scope="researchers"><span class="nki-use__k">Entrepreneurs</span><span class="nki-use__t">Find the experts</span><span class="nki-use__x">Search a topic and get the Nigerian researchers and institutions who work on it.</span></a>
     </div>
   </section>
   <section class="nki-section" aria-labelledby="ch-h">
     <h2 class="nki-h2" id="ch-h">Browse by national challenge</h2>
     <p class="nki-hint">You can search the most cited and newest studies for each challenge here. OpenAlex holds many more. A study can sit under more than one challenge, so do not add the numbers up. Counts on ${esc(niceDate(M.harvested))}.</p>
-    <ul class="nki-tiles">${tiles.map(([s, n, sdg, c]) => `<li><a class="nki-tile" href="#${esc(s)}"><span class="nki-tile__n">${esc(n)}</span><span class="nki-tile__c">${fmt(here.get(s))} to search here<br>${fmt(c)} in OpenAlex</span></a></li>`).join('')}</ul>
+    <ul class="nki-tiles">${tiles.map(([s, n, sdg, c]) => `<li><a class="nki-tile" href="#${esc(s)}"><span class="nki-tile__n">${esc(n)}</span><span class="nki-tile__c">${fmt(here[s])} to search here<br>${fmt(c)} in OpenAlex</span></a></li>`).join('')}</ul>
   </section>
   <section class="nki-section" aria-labelledby="how-h">
     <h2 class="nki-h2" id="how-h">How it works</h2>
@@ -232,7 +285,8 @@ function home() {
     if (on) results(); else if (active()) { home(); document.getElementById('q')?.focus(); } else q.focus();
   });
   sc.addEventListener('change', () => { state.scope = sc.value; q.placeholder = hint(); shown = 20; if (on) results(); else q.focus(); });
-  if (on) { let timer; q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { state.q = q.value; shown = 20; results(); }, 150); }); }
+  if (on) { let timer; q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { state.q = q.value; shown = 20; results(); }, 250); }); }
+  view.querySelectorAll('input[type=search], select').forEach(x => x.addEventListener('focus', () => { core().catch(() => {}); }, {once: true}));  // get ready while the visitor types
   ft.addEventListener('click', () => { state.filters = !state.filters; document.getElementById('filters').hidden = !state.filters; ft.setAttribute('aria-expanded', String(state.filters)); ft.textContent = filterLabel(); });
   for (const id of ['ch', 'since', 'sort']) document.getElementById(id).addEventListener('change', e => { state[id] = e.target.value; refresh(); });
   document.getElementById('oa').addEventListener('change', e => { state.oa = e.target.checked; refresh(); });
@@ -254,23 +308,38 @@ function home() {
   if (on) results();
 }
 
-function people(arr) {
+function topPeople(arr) {
   const m = new Map();
-  arr.forEach(w => (w.au || []).forEach(a => {
-    const nig = (a[2] || []).find(i => inst(i)[2] === 'NG');
-    if (nig === undefined) return;
+  const local = w => w.ng || (w.au || []).map(a => [a[0], a[1], (a[2] || []).find(i => inst(i)[2] === 'NG')]).filter(a => a[2] !== undefined);
+  arr.forEach(w => local(w).forEach(a => {
     const key = a[1] || a[0];
-    const p = m.get(key) || {name: a[0], orcid: a[1], inst: nig, n: 0};
+    const p = m.get(key) || {name: a[0], orcid: a[1], inst: a[2], n: 0};
     p.n++; m.set(key, p);
   }));
   return [...m.values()].sort((a, b) => b.n - a.n);
 }
 const peopleList = ppl => ppl.length ? `<ol class="nki-people">${ppl.map(p => `<li><span>${esc(p.name)}${p.orcid ? `<a class="nki-orcid" href="https://orcid.org/${esc(p.orcid)}" aria-label="ORCID iD of ${esc(p.name)}">iD</a>` : ''}<br><a class="nki-count" href="${instHref(p.inst)}">${esc(inst(p.inst)[0])}</a></span><b>${p.n} ${p.n === 1 ? 'study' : 'studies'}</b></li>`).join('')}</ol>` : '<p class="nki-empty">None found.</p>';
 
+let asked = 0;  // only the newest search may draw its results
 function results() {
+  const mine = ++asked, count = document.getElementById('rcount');
+  if (!count) return;
+  const slow = setTimeout(() => { if (mine === asked) count.textContent = 'Searching…'; }, 300);
+  return showResults(() => mine === asked && count.isConnected).catch(e => {
+    if (mine !== asked || !count.isConnected) return;
+    if (e instanceof Updated) return results();
+    document.getElementById('rh').textContent = 'Results';
+    document.getElementById('facets').innerHTML = '';
+    count.textContent = '';
+    document.getElementById('results').innerHTML = failed('results-retry');
+    document.getElementById('results-retry').addEventListener('click', results);
+  }).finally(() => clearTimeout(slow));
+}
+async function showResults(current) {
   const box = document.getElementById('results'), head = document.getElementById('rh'), count = document.getElementById('rcount'), side = document.getElementById('facets');
-  if (!box) return;
   const hasQ = tokens(state.q).length > 0;
+  await Promise.all([words(state.q), state.scope === 'studies' ? 0 : links(), state.scope === 'researchers' ? people() : 0]);
+  if (!current()) return;
   const s = hasQ ? score(state.q, true) : null;
   const idx = W.map((_, i) => i).filter(i => {
     const w = W[i];
@@ -284,15 +353,18 @@ function results() {
   idx.sort(sort === 'rel' ? (a, b) => s[b] - s[a] : sort === 'cited' ? (a, b) => W[b].c - W[a].c : (a, b) => byNew(W[a], W[b]));
   const about = hasQ ? ` for “${esc(short(state.q, 8))}”` : '';
   if (state.scope === 'studies') {
+    const page = idx.slice(0, shown).map(i => W[i]);
+    await cards(page);
+    if (!current()) return;
     head.innerHTML = `Studies${about}`;
     count.textContent = idx.length ? `${fmt(idx.length)} ${idx.length === 1 ? 'study' : 'studies'} found` : 'No studies match. Try fewer or simpler words.';
-    box.innerHTML = list(idx.slice(0, shown).map(i => W[i])) + (idx.length > shown ? `<button type="button" class="nds-button nds-button--secondary nds-button--md nki-more" id="more">Show 20 more</button>` : '');
+    box.innerHTML = list(page) + (idx.length > shown ? `<button type="button" class="nds-button nds-button--secondary nds-button--md nki-more" id="more">Show 20 more</button>` : '');
     document.getElementById('more')?.addEventListener('click', () => { shown += 20; results(); });
   } else {
     const top = idx.slice(0, 400).map(i => W[i]);
     const basis = `from the ${fmt(top.length)} closest ${top.length === 1 ? 'study' : 'studies'}`;
     if (state.scope === 'researchers') {
-      const ppl = people(top);
+      const ppl = topPeople(top);
       head.innerHTML = `Researchers${about}`;
       count.textContent = `${fmt(ppl.length)} Nigerian-based researchers ${basis}, by number of studies.`;
       box.innerHTML = `<div class="nki-panel">${peopleList(ppl.slice(0, 30))}</div>`;
@@ -320,12 +392,16 @@ function results() {
   }));
 }
 
-function challenge(slug) {
+async function challenge(slug, current) {
+  await links();
   const [, name, sdg] = CH.get(slug);
-  setTitle(name);
   const recs = W.filter(w => (w.ch || []).includes(slug));
   const ng = counts(recs, w => ngInsts(w));
   const fd = counts(recs, w => w.fd || []);
+  const top = recs.slice().sort(byCited).slice(0, 10), fresh = recs.slice().sort(byNew).slice(0, 10);
+  await cards([...top, ...fresh]);
+  if (!current()) return;
+  setTitle(name);
   const oaShare = recs.length ? Math.round(100 * recs.filter(w => w.oa).length / recs.length) : 0;
   view.innerHTML = `
   ${crumbs([['#home', 'Search']], name)}
@@ -341,7 +417,7 @@ function challenge(slug) {
     ${panel('Who is working on this', table('Nigerian institutions working on ' + name, ng.slice(0, 12), instHref, i => inst(i)[0], 'Institution'), 'Nigerian institutions, by number of studies in this index.')}
     ${panel('Who funds it', table('Funders of research on ' + name, fd.slice(0, 10), funderHref, i => funder(i)[0], 'Funder'), 'Where the study records its funder. Most Nigerian studies record none.')}
   </div>
-  <div class="nki-two">${panel('Most cited', list(recs.slice().sort(byCited).slice(0, 10)))}${panel('Newest', list(recs.slice().sort(byNew).slice(0, 10)))}</div>`;
+  <div class="nki-two">${panel('Most cited', list(top))}${panel('Newest', list(fresh))}</div>`;
   document.getElementById('within').addEventListener('click', () => { Object.assign(state, {ch: slug, q: '', sort: 'cited'}); shown = 20; location.hash = 'home'; });
 }
 
@@ -350,19 +426,20 @@ function notFound(back, label, title) {
   view.innerHTML = `${crumbs([[back, label]], title)}<h1 class="nki-h1">${esc(title)}</h1><p class="nki-lead">It is not in this version of the index. Records join the index when OpenAlex next refreshes.</p>`;
 }
 
-function record(id) {
+async function record(id, current) {
+  await core();
   const w = byId.get(id.toUpperCase());
+  if (w) await Promise.all([links(), cards([w]), details([w])]);
+  const study = i => W[i], refs = w ? (w.ref || []).map(study) : [], cby = w ? (w.cby || []).map(study) : [], rel = w ? (w.rel || []).map(study) : [];
+  const sameTopic = w ? (w.top || []).map(study) : [], mine = new Set(w ? ngInsts(w) : []);
+  const sameInst = mine.size ? W.filter(x => x !== w && ngInsts(x).some(i => mine.has(i))).sort(byCited).slice(0, 5) : [];
+  await cards([refs, cby, rel, sameInst, sameTopic].flatMap(x => x.slice(0, 8)));
+  if (!current()) return;
   if (!w) return notFound('#home', 'Search', 'Study not found');
   setTitle(short(w.t, 10));
-  const insts = [...new Set((w.au || []).flatMap(a => a[2] || []))];
+  const insts = w.in;
   const instLine = insts.map(i => inst(i)[2] === 'NG' ? `<a href="${instHref(i)}">${esc(inst(i)[0])}</a>` : esc(inst(i)[0] + (inst(i)[2] ? ` (${inst(i)[2]})` : ''))).join(' · ');
   const authors = (w.au || []).map(a => esc(a[0]) + (a[1] ? `<a class="nki-orcid" href="https://orcid.org/${esc(a[1])}" aria-label="ORCID iD of ${esc(a[0])}">iD</a>` : '')).join(', ') + (w.an > 10 ? ` and ${w.an - 10} more` : '');
-  const refs = (w.ref || []).map(x => byId.get(x)).filter(Boolean);
-  const cby = (citedBy.get(w.id) || []).map(x => byId.get(x)).filter(Boolean).sort(byCited);
-  const rel = (w.rel || []).map(x => byId.get(x)).filter(Boolean);
-  const mine = new Set(ngInsts(w));
-  const sameInst = mine.size ? W.filter(x => x !== w && ngInsts(x).some(i => mine.has(i))).sort(byCited).slice(0, 5) : [];
-  const sameTopic = w.tp ? W.filter(x => x !== w && x.tp === w.tp).sort(byCited).slice(0, 5) : [];
   const funders = (w.fd || []).map(i => `<a href="${funderHref(i)}">${esc(funder(i)[0])}</a>`).join(', ');
   const awards = (w.aw || []).map(([f, a]) => `${esc(funder(f)[0])}: ${esc(a)}`).join('; ');
   const sec = (title, arr, note) => `<section class="nki-panel"><h3 class="nki-h3">${title} <span class="nki-count">(${arr.length})</span></h3>${note ? `<p class="nki-hint">${note}</p>` : ''}${list(arr.slice(0, 8))}</section>`;
@@ -399,12 +476,16 @@ function record(id) {
   </div>`;
 }
 
-function institution(oaid) {
+async function institution(oaid, current) {
+  await links();
   const ix = T.insts.findIndex(x => (x[3] || '').toLowerCase() === oaid);
-  if (ix < 0) return notFound('#home', 'Search', 'Institution not found');
+  if (ix < 0) return current() && notFound('#home', 'Search', 'Institution not found');
   const [name, ror, cc] = inst(ix);
+  const recs = W.filter(w => w.in.some(i => canon[i] === canon[ix]));
+  const top = recs.slice().sort(byCited).slice(0, 25);
+  await cards(top);
+  if (!current()) return;
   setTitle(name);
-  const recs = W.filter(w => (w.au || []).some(a => (a[2] || []).some(i => (canon[i] ?? i) === (canon[ix] ?? ix))));
   const chs = counts(recs, w => w.ch || []);
   const fd = counts(recs, w => w.fd || []);
   view.innerHTML = `
@@ -417,10 +498,12 @@ function institution(oaid) {
     ${panel('Challenges', chs.length ? bars(chs.map(([s, n]) => [`#${s}`, chName(s), n]), chs[0][1]) : '<p class="nki-empty">None tagged.</p>')}
     ${panel('Funders', table('Funders of ' + name, fd.slice(0, 10), funderHref, i => funder(i)[0], 'Funder'))}
   </div>
-  <div class="nki-block">${panel('Its studies in this index', list(recs.sort(byCited).slice(0, 25)))}</div>`;
+  <div class="nki-block">${panel('Its studies in this index', list(top))}</div>`;
 }
 
-function funders() {
+async function funders(current) {
+  await links();
+  if (!current()) return;
   setTitle('Funders');
   const fd = counts(W, w => w.fd || []);
   view.innerHTML = `
@@ -431,14 +514,18 @@ function funders() {
   ${panel('Funders named most often in this index', table('Funders named most often', fd.slice(0, 30), funderHref, i => funder(i)[0], 'Funder'))}`;
 }
 
-function funderView(fid) {
+async function funderView(fid, current) {
+  await links();
   const ix = T.funders.findIndex(x => (x[1] || '').toLowerCase() === fid);
-  if (ix < 0) return notFound('#funders', 'Funders', 'Funder not found');
+  if (ix < 0) return current() && notFound('#funders', 'Funders', 'Funder not found');
   const [name, oid] = funder(ix);
-  setTitle(name);
   const recs = W.filter(w => (w.fd || []).includes(ix) || (oid === 'F4320325463' && w.tf));
   const chs = counts(recs, w => w.ch || []);
   const ng = counts(recs, w => ngInsts(w));
+  const top = recs.slice().sort(byCited).slice(0, 10), fresh = recs.slice().sort(byNew).slice(0, 10);
+  await cards([...top, ...fresh]);
+  if (!current()) return;
+  setTitle(name);
   const awards = new Set(recs.flatMap(w => (w.aw || []).filter(a => a[0] === ix).map(a => a[1])));
   const figs = [[fmt(recs.length), 'studies in this index'], [fmt(awards.size), 'grant numbers recorded'], [fmt(ng.length), 'Nigerian institutions funded']];
   view.innerHTML = `
@@ -451,7 +538,7 @@ function funderView(fid) {
     ${panel('Challenges it funds', chs.length ? bars(chs.map(([s, n]) => [`#${s}`, chName(s), n]), chs[0][1]) : '<p class="nki-empty">None of its studies here are tagged to a challenge.</p>')}
     ${panel('Institutions it funds', table('Institutions funded by ' + name, ng.slice(0, 12), instHref, i => inst(i)[0], 'Institution'))}
   </div>
-  <div class="nki-two">${panel('Most cited', list(recs.slice().sort(byCited).slice(0, 10)))}${panel('Newest', list(recs.slice().sort(byNew).slice(0, 10)))}</div>`;
+  <div class="nki-two">${panel('Most cited', list(top))}${panel('Newest', list(fresh))}</div>`;
 }
 
 function match() {
@@ -467,7 +554,7 @@ function match() {
       <p class="nds-textarea__hint" id="mq-hint">One or two sentences. For example: cut tomato losses between farm and market.</p>
     </div>
     <div class="nki-actions" style="margin-bottom:0"><button class="nds-button nds-button--primary nds-button--md" type="submit">Check</button></div>
-    <p class="nki-hint">It searches the ${fmt(W.length)} records in this index, a sample of the ${fmt(M.openalexNigeria)} Nigerian works in OpenAlex. It matches words, not meaning. No match does not mean the study has not been done. Theses from NERD and NAPiD, TETFund grants and NOTAP patents join once their owners connect them.</p>
+    <p class="nki-hint">It searches the ${fmt(M.records)} records in this index, a sample of the ${fmt(M.openalexNigeria)} Nigerian works in OpenAlex. It matches words, not meaning. No match does not mean the study has not been done. Theses from NERD and NAPiD, TETFund grants and NOTAP patents join once their owners connect them.</p>
   </form>
   ${tryButtons('data-mx', ['Cut tomato losses between farm and market', 'Keep rural health centres powered at night', 'A cheap test for aflatoxin in stored maize'])}
   <div id="mres" aria-live="polite"></div>`;
@@ -479,17 +566,30 @@ function match() {
 }
 
 function matches() {
-  const box = document.getElementById('mres');
+  const mine = ++asked, box = document.getElementById('mres');
   if (!tokens(state.match).length) { box.innerHTML = ''; return; }
+  const slow = setTimeout(() => { if (mine === asked) box.innerHTML = '<p class="nki-hint">Searching…</p>'; }, 300);
+  return showMatches(box, () => mine === asked && box.isConnected).catch(e => {
+    if (mine !== asked || !box.isConnected) return;
+    if (e instanceof Updated) return matches();
+    box.innerHTML = failed('match-retry');
+    document.getElementById('match-retry').addEventListener('click', matches);
+  }).finally(() => clearTimeout(slow));
+}
+async function showMatches(box, current) {
+  await Promise.all([words(state.match), links()]);
+  if (!current()) return;
   const s = score(state.match, false);
   const top = W.map((_, i) => i).filter(i => s[i] > 0).sort((a, b) => s[b] - s[a]).slice(0, 40).map(i => W[i]);
+  await cards(top);
+  if (!current()) return;
   const scholar = `<a href="${esc('https://scholar.google.com/scholar?q=' + encodeURIComponent(state.match + ' Nigeria'))}">Google Scholar<span class="nds-sr-only"> (opens another site)</span></a>`;
-  if (!top.length) { box.innerHTML = `<p class="nki-empty">None of the ${fmt(W.length)} studies in this index share those words. That does not show Nigeria has not studied it. Try simpler words, or search ${scholar}.</p>`; return; }
-  const share = M.openalexNigeria ? (100 * W.length / M.openalexNigeria).toFixed(2) : '';
+  if (!top.length) { box.innerHTML = `<p class="nki-empty">None of the ${fmt(M.records)} studies in this index share those words. That does not show Nigeria has not studied it. Try simpler words, or search ${scholar}.</p>`; return; }
+  const share = M.openalexNigeria ? (100 * M.records / M.openalexNigeria).toFixed(2) : '';
   const ng = counts(top, w => ngInsts(w));
-  const ppl = people(top).slice(0, 10);
+  const ppl = topPeople(top).slice(0, 10);
   box.innerHTML = `
-  <p class="nki-hint nki-coverage">Searched ${fmt(W.length)} of ${fmt(M.openalexNigeria)} Nigerian works in OpenAlex${share ? ` (${share}%)` : ''}. Before you decide a study is new, also search ${scholar} for these words.</p>
+  <p class="nki-hint nki-coverage">Searched ${fmt(M.records)} of ${fmt(M.openalexNigeria)} Nigerian works in OpenAlex${share ? ` (${share}%)` : ''}. Before you decide a study is new, also search ${scholar} for these words.</p>
   <div class="nki-grid">
     ${panel('Closest Nigerian studies', list(top.slice(0, 12)), 'Read these first: if one already answers your question, build on it.')}
     <div class="nki-stack">
@@ -510,16 +610,19 @@ function study(x) {
 }
 const pairItem = p => `<li class="nki-pair"><div class="nki-pair__head">${p.very ? badge('Very similar', 'warning') : badge('Closely related')}${p.cross ? badge('Different funders', 'info') : ''}<span class="nki-meta">Score ${p.s.toFixed(2)}</span></div>
   <div class="nki-pair__studies">${study(p.a)}${study(p.b)}</div></li>`;
-async function scanView() {
-  setTitle('Duplication scan');
+async function scanView(current = () => true) {
   if (!S) {
-    view.innerHTML = '<p class="nki-empty">Loading the scan…</p>';
-    try { S = await getJSON('data/scan.json'); } catch (e) {
+    try { [S] = await Promise.all([getJSON('data/scan.json'), core()]); } catch (e) {
+      if (e instanceof Updated) throw e;
+      if (!current()) return;
+      setTitle('Duplication scan');
       view.innerHTML = `${crumbs([['#funders', 'Funders']], 'Duplication scan')}<div class="nds-alert nds-alert--info nds-alert--default" role="status"><div class="nds-alert__inner"><p class="nds-alert__title">The scan is not available right now</p><p class="nds-alert__message">It is rebuilt every night. Try again later.</p></div></div>`;
       return;
     }
-    if (location.hash.slice(1).toLowerCase() !== 'scan') return;
   }
+  await core();
+  if (!current()) return;
+  setTitle('Duplication scan');
   const very = S.pairs.filter(p => p.very), rel = S.pairs.filter(p => !p.very);
   const relShown = scanAll ? rel : rel.slice(0, 10);
   const funders = S.funders || [], cross = (S.counts.crossVery || 0) + (S.counts.crossRelated || 0);
@@ -560,7 +663,7 @@ async function scanView() {
 function sources() {
   setTitle('How it works');
   const rows = [
-    ['OpenAlex', `Research worldwide; ${fmt(M.openalexNigeria)} works with a Nigerian institution`, badge('Connected', 'success', 'success'), `${fmt(W.length)} records, ${M.refresh === 'nightly' ? 'refreshed every night, last on' : 'taken on'} ${esc(niceDate(M.harvested))}`],
+    ['OpenAlex', `Research worldwide; ${fmt(M.openalexNigeria)} works with a Nigerian institution`, badge('Connected', 'success', 'success'), `${fmt(M.records)} records, ${M.refresh === 'nightly' ? 'refreshed every night, last on' : 'taken on'} ${esc(niceDate(M.harvested))}`],
     ['NigeriaRxiv', 'Nigerian preprints, with DOIs', badge('Ready to connect', 'info', 'info'), 'Through its OAI-PMH feed; no records until the pilot opens'],
     ['NIRIS (NgREN)', 'University repositories: theses, papers, datasets', badge('Not connected'), 'Needs agreement with NgREN'],
     ['NERD and NAPiD', 'Student works, theses and indexed journals', badge('Not connected'), 'Needs agreement with the owners'],
@@ -653,7 +756,7 @@ function reports() {
       <li>Records that look wrong: works credited to the wrong university or funder, and works with no DOI.</li>
       <li>The research measures used in the national university ranking, and what to put right first.</li></ul>`)}
     ${panel('What to expect', `<ul class="nki-list">
-      <li>Reports draw on a university’s wider record in OpenAlex, not only the ${fmt(W.length)} studies you can search here.</li>
+      <li>Reports draw on a university’s wider record in OpenAlex, not only the ${fmt(M.records)} studies you can search here.</li>
       <li>Every report states its sources, its date and its limits.</li>
       <li>A report can help a university prepare its evidence. It cannot promise a higher rank.</li>
       <li>Payment never changes search results, the duplication scan or how a university appears on this site.</li>
@@ -675,7 +778,7 @@ function about() {
       <li>suggest a source of records or a partnership.</li></ul>
       <p>If the mistake is in OpenAlex itself, we can show you what to ask them to correct.</p>`)}
   </div>
-  <div class="nki-block">${panel('What you can and cannot find here', `<p>Search holds ${fmt(W.length)} studies: the most cited and newest for each of ten national challenges, and a set that records TETFund funding. OpenAlex lists ${fmt(M.openalexNigeria)} works with a Nigerian institution. If a study is not here, it may still exist. <a href="#sources">How records were chosen</a></p>`)}</div>`;
+  <div class="nki-block">${panel('What you can and cannot find here', `<p>Search holds ${fmt(M.records)} studies: the most cited and newest for each of ten national challenges, and a set that records TETFund funding. OpenAlex lists ${fmt(M.openalexNigeria)} works with a Nigerian institution. If a study is not here, it may still exist. <a href="#sources">How records were chosen</a></p>`)}</div>`;
 }
 
 function privacy() {
@@ -686,6 +789,7 @@ function privacy() {
   <div class="nki-two">
     ${panel('When you visit', `<ul class="nki-list">
       <li>Your searches run in your own browser. We do not receive or store them.</li>
+      <li>To search, your browser downloads small files from GitHub. Some are named after the first two or three letters of your words, so GitHub can see those letters.</li>
       <li>If you close the notice at the top, your browser remembers that until you close the tab.</li>
       <li>GitHub hosts the site and records visitors’ IP addresses for security. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</li>
       <li>Links to other sites, such as OpenAlex and journals, follow those sites’ own rules.</li>
@@ -699,8 +803,11 @@ function privacy() {
 }
 
 /* ---------- routing and start-up ---------- */
-let routed = false;
-function route() {
+let routed = false, visit = 0;
+const LOADING = '<p class="nki-loading" role="status"><svg aria-hidden="true" focusable="false"><use href="#nds-icon-spinner"></use></svg><span>Loading…</span></p>';
+const failed = id => `<div class="nds-alert nds-alert--error nds-alert--default" role="alert"><div class="nds-alert__inner"><p class="nds-alert__title">This could not load</p><p class="nds-alert__message">Check your connection, then try again.</p></div></div>
+  <div class="nki-actions"><button type="button" class="nds-button nds-button--secondary nds-button--md" id="${id}">Try again</button></div>`;
+async function route() {
   const h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
   const nav = ['match', 'funders', 'sources', 'reports', 'about'].includes(h) ? h : (!h || h === 'home' ? 'home' : '');
   document.querySelectorAll('[data-nav]').forEach(a => {
@@ -710,51 +817,37 @@ function route() {
     a.parentElement.classList.toggle('nds-primary-nav__mobile-row--current', on && a.classList.contains('nds-primary-nav__mobile-link'));
   });
   document.body.classList.toggle('nki-on-home', nav === 'home');
-  if (CH.has(h)) challenge(h);
-  else if (/^w\d+$/.test(h)) record(h);
-  else if (/^inst-i\d+$/.test(h)) institution(h.slice(5));
-  else if (/^funder-f\d+$/.test(h)) funderView(h.slice(7));
-  else if (h === 'match') match();
-  else if (h === 'funders') funders();
-  else if (h === 'sources') sources();
-  else if (h === 'scan') scanView();
-  else if (h === 'reports') reports();
-  else if (h === 'about') about();
-  else if (h === 'privacy') privacy();
-  else home();
+  const mine = ++visit, current = () => mine === visit;
+  asked++;  // a search still running belongs to the page being left
+  const page = CH.has(h) ? () => challenge(h, current)
+    : /^w\d+$/.test(h) ? () => record(h, current)
+    : /^inst-i\d+$/.test(h) ? () => institution(h.slice(5), current)
+    : /^funder-f\d+$/.test(h) ? () => funderView(h.slice(7), current)
+    : h === 'funders' ? () => funders(current)
+    : h === 'scan' ? () => scanView(current)
+    : {match, sources, reports, about, privacy}[h] || home;
+  const slow = setTimeout(() => { if (current()) view.innerHTML = LOADING; }, 300);
+  try {
+    try { await page(); } catch (e) {
+      if (!(e instanceof Updated) || !current()) throw e;
+      await page();
+    }
+  } catch (e) {
+    if (!current()) return;
+    view.innerHTML = failed('page-retry');
+    document.getElementById('page-retry').addEventListener('click', route);
+  } finally { clearTimeout(slow); }
+  if (!current()) return;
   if (routed) { scrollTo(0, 0); document.getElementById('main').focus({preventScroll: true}); }
   routed = true;
 }
 
-async function getJSON(path, onBytes) {
-  const res = await fetch(path);
-  if (!res.ok) throw new Error(path + ' ' + res.status);
-  if (!onBytes || !res.body) return res.json();
-  const reader = res.body.getReader(), parts = [];
-  let got = 0;
-  for (;;) { const {done, value} = await reader.read(); if (done) break; parts.push(value); got += value.length; onBytes(got); }
-  const all = new Uint8Array(got); let o = 0;
-  for (const p of parts) { all.set(p, o); o += p.length; }
-  return JSON.parse(new TextDecoder().decode(all));
-}
-
 async function start() {
-  const msg = document.getElementById('loading-text');
-  try {
-    [M, T] = await Promise.all([getJSON('data/meta.json'), getJSON('data/tables.json')]);
-    W = await getJSON('data/works.json', n => { if (msg) msg.textContent = `Loading the index… ${(n / 1048576).toFixed(1)} MB`; });
-  } catch (e) {
-    view.innerHTML = '<div class="nds-alert nds-alert--error nds-alert--default" role="alert"><div class="nds-alert__inner"><p class="nds-alert__title">The index could not load</p><p class="nds-alert__message">Check your connection and reload the page.</p></div></div>';
+  try { useMeta(await getJSON('data/meta.json')); } catch (e) {
+    view.innerHTML = failed('start-retry');
+    document.getElementById('start-retry').addEventListener('click', start);
     return;
   }
-  const seen = new Map();
-  canon = T.insts.map((x, i) => { const k = (x[0] || '').toLowerCase() + '|' + x[2]; if (!seen.has(k)) seen.set(k, i); return seen.get(k); });
-  M.challenges.forEach(c => CH.set(c[0], c));
-  W.forEach(w => byId.set(w.id, w));
-  W.forEach(w => (w.ref || []).forEach(r => { if (!citedBy.has(r)) citedBy.set(r, []); citedBy.get(r).push(w.id); }));
-  buildIndex();
-  document.getElementById('nrec').textContent = `${fmt(W.length)} studies`;
-  document.getElementById('harv').textContent = (M.refresh === 'nightly' ? 'refreshed every night, last on ' : 'taken on ') + niceDate(M.harvested);
   addEventListener('hashchange', route);
   route();
 }

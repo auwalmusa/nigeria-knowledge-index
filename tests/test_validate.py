@@ -5,14 +5,14 @@ import contextlib, copy, io, json, os, sys, tempfile, unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "harvest"))
-import validate  # noqa: E402
+import shards, validate  # noqa: E401, E402
 
 SLUGS = [f"challenge-{i}" for i in range(10)]
 
 
 def site_data(n=4000, scanned=6000):
     """Complete, consistent data for a site with n studies."""
-    works = [{"id": f"W{i}", "t": f"Study {i}", "au": [["A. Author", "", [0]]], "fd": [0], "aw": [[0, "G1"]],
+    works = [{"id": f"W{i}", "t": f"Study {i}", "au": [["A. Author", "", [0]]], "fd": [0], "aw": [[0, "G1"]], "c": i % 7,
               "ch": [SLUGS[i % 10]]} for i in range(n)]
     pairs = [{"s": 0.5, "very": True, "cross": True}, {"s": 0.35, "very": False, "cross": False},
              {"s": 0.33, "very": False, "cross": True}]
@@ -31,15 +31,22 @@ BASE = site_data()
 
 
 class Main(unittest.TestCase):
-    def run_on(self, data, live=(4000, 6000), args=(), raw=None):
-        """Exit status and printed text for data on disk. live is (index, scan); raw replaces files by text."""
+    def run_on(self, data, live=(4000, 6000), args=(), raw=None, search=None):
+        """Exit status and printed text for data on disk. live is (index, scan); raw replaces files by text.
+        search(folder of the search files) is called after they are written; without it they are not checked."""
         with tempfile.TemporaryDirectory() as folder:
             for name, value in data.items():
                 with open(os.path.join(folder, name + ".json"), "w") as f:
                     f.write((raw or {}).get(name) or json.dumps(value))
             answers = {"meta": live[0], "scan": live[1]}
             text = io.StringIO()
-            with mock.patch.object(validate, "live_count", lambda name, key: answers[name]), contextlib.redirect_stdout(text):
+            checks = {"live_count": lambda name, key: answers[name]}
+            if search is None:
+                checks["check_search_files"] = lambda data, folder: []
+            with mock.patch.multiple(validate, **checks), contextlib.redirect_stdout(text):
+                if search is not None:
+                    shards.write(folder)
+                    search(os.path.join(folder, "s", os.listdir(os.path.join(folder, "s"))[0]))
                 status = validate.main(list(args), folder)
         return status, text.getvalue()
 
@@ -112,6 +119,35 @@ class Main(unittest.TestCase):
         for name, data in cases.items():
             with self.subTest(case=name):
                 self.assertEqual(self.run_on(data)[0], 1)
+
+
+    def test_search_files_are_checked(self):
+        def change(name, edit):
+            def apply(folder):
+                path = os.path.join(folder, name + ".json")
+                with open(path) as f:
+                    data = json.load(f)
+                edit(data)
+                with open(path, "w") as f:
+                    json.dump(data, f)
+            return apply
+
+        status, text = self.run_on(BASE, search=lambda folder: None)
+        self.assertEqual(status, 0, text)
+        cases = {
+            "file missing": lambda folder: os.remove(os.path.join(folder, "c-3.json")),
+            "folder missing": lambda folder: os.rename(folder, folder + "-old"),
+            "study missing from cards": change("c-0", lambda d: d.pop()),
+            "study missing from links": change("links", lambda d: d["in"].pop()),
+            "wrong study": change("core", lambda d: d["id"].reverse()),
+            "no words": change("core", lambda d: d["words"].clear()),
+            "other tables": change("tables", lambda d: d["funders"].clear()),
+        }
+        for name, search in cases.items():
+            with self.subTest(case=name):
+                status, text = self.run_on(BASE, search=search)
+                self.assertEqual(status, 1)
+                self.assertIn("search files", text)
 
 
 class LiveCount(unittest.TestCase):
