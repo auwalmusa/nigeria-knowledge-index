@@ -41,7 +41,7 @@ Python 3.12 is used in continuous integration. The harvest and build scripts use
 cd harvest
 export OPENALEX_API_KEY=<key>   # optional, raises the OpenAlex API allowance
 python harvest.py               # download records into harvest/raw/
-python build.py                 # write site/data/works.json, tables.json and meta.json
+python build.py                 # write site/data/works.json, tables.json, meta.json and s/
 python scan.py                  # write site/data/scan.json and site/data/scan-ids.txt
 
 cd ../site
@@ -64,9 +64,12 @@ Records are retrieved from the [OpenAlex](https://openalex.org) API. For each of
 
 The pipeline runs every night at 02:17 UTC on GitHub Actions ([`refresh.yml`](.github/workflows/refresh.yml)) and deploys `site/` to GitHub Pages. Failed downloads are tried again up to six times with growing waits ([`net.py`](harvest/net.py)).
 
+So that pages open quickly on slow connections, [`shards.py`](harvest/shards.py) splits the records into small files, and the site loads only those a page needs. The complete records stay available as [`works.json`](https://ngki.org/data/works.json).
+
 Before each deployment, [`validate.py`](harvest/validate.py) checks the data files. The run stops, and the live site stays as it is, if:
 
 - a file is damaged, or its counts and references do not agree;
+- the small files for the site are missing or do not match `works.json`;
 - the index holds 3,000 studies or fewer, or the scan compares 5,000 or fewer;
 - either count is more than 5% below the live site. If the live site cannot be read, only this check is skipped.
 
@@ -116,6 +119,7 @@ The statistics reported in the preprint, including the sensitivity of the counts
 │   ├── harvest.py                  OpenAlex harvester
 │   ├── net.py                      API requests with retries
 │   ├── build.py                    site data builder
+│   ├── shards.py                   small files for the site
 │   ├── scan.py                     duplication scan
 │   └── validate.py                 checks before publishing
 ├── results/                        archived scan output and the studies compared

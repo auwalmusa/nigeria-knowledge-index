@@ -6,8 +6,9 @@
        keys and lists the site needs.
     2. Consistency: counts agree with the lists they describe, IDs are unique, and
        references to institutions, funders and challenges exist.
-    3. Fixed minimums: more than 3,000 studies in the index and 5,000 in the scan.
-    4. Drop check: neither count is below 95% of the count on the live site. If the live
+    3. Search files: the small files in s/ are complete and describe the same studies.
+    4. Fixed minimums: more than 3,000 studies in the index and 5,000 in the scan.
+    5. Drop check: neither count is below 95% of the count on the live site. If the live
        site cannot be read, this check is skipped with a warning.
 
 When the workflow stops here, the version already on the live site stays in place.
@@ -104,6 +105,37 @@ def check_consistency(data):
     return problems
 
 
+def check_search_files(data, folder):
+    """The files the site loads (written by shards.py) match works.json."""
+    works, meta = data["works"], data["meta"]
+    folder = os.path.join(folder, "s", str(meta.get("build")))
+
+    def read(name):
+        with open(os.path.join(folder, name + ".json"), encoding="utf-8") as f:
+            return json.load(f, parse_constant=reject)
+    try:
+        core, links, people = read("core"), read("links"), read("people")
+        problems = []
+        if ["W%d" % n for n in core["id"]] != [w["id"] for w in works]:
+            problems.append("the search files do not list the same studies as works.json")
+        sizes = {k: len(core[k]) for k in ("y", "d", "c", "ch", "len")}
+        sizes.update({k: len(links[k]) for k in ("in", "fd", "aw")}, people=len(people))
+        per = core["per"]
+        for kind in "cd":
+            sizes[kind] = sum(len(read(f"{kind}-{n}")) for n in range((len(works) + per - 1) // per))
+        problems += [f"the search files hold {n} of {len(works)} studies in {k}" for k, n in sizes.items() if n != len(works)]
+        if read("tables") != data["tables"]:
+            problems.append("the search files have a different tables.json")
+        if not core["words"] or not all(read(f"t-{key}") for key in core["words"]):
+            problems.append("the search files have no words to search")
+        here = {c[0]: sum(c[0] in w.get("ch", []) for w in works) for c in meta["challenges"]}
+        if meta["counts"] != {"challenges": here, "tetfund": sum(bool(w.get("tf")) for w in works)}:
+            problems.append("meta.json counts do not match works.json")
+        return problems
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return [f"the search files are missing or broken ({type(e).__name__}: {e})"]
+
+
 def check_minimums(n_works, n_scanned):
     problems = []
     if n_works <= MIN_WORKS:
@@ -142,7 +174,7 @@ def main(args, folder=DATA):
     problems = problems or check_shape(data)
     if not problems:  # the later checks need complete files
         try:
-            problems = check_consistency(data)
+            problems = check_consistency(data) + check_search_files(data, folder)
         except (KeyError, IndexError, TypeError, AttributeError) as e:
             problems = [f"a record does not have the expected form ({type(e).__name__}: {e})"]
         n_works, n_scanned = len(data["works"]), data["scan"]["scanned"]

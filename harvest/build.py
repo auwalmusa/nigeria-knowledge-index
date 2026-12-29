@@ -6,8 +6,11 @@ Outputs (in ../site/data):
     works.json   one record per line
     tables.json  institutions and funders
     meta.json    challenges and totals
+    s/           the same records in small files for the site (see shards.py)
 """
 import glob, json, os, re
+
+import shards
 
 RAW, OUT = "raw", "../site/data"
 os.makedirs(OUT, exist_ok=True)
@@ -99,6 +102,7 @@ json.dump({"insts": insts, "funders": funders}, open(f"{OUT}/tables.json", "w"),
 json.dump({**meta, "records": len(rows), "refresh": "nightly" if os.environ.get("GITHUB_ACTIONS") else "snapshot",
            "tetfundFunder": fund_ix.get("F4320325463")}, open(f"{OUT}/meta.json", "w"), ensure_ascii=False, indent=1)
 print(len(rows), "records;", len(insts), "institutions;", len(funders), "funders")
-print({k: os.path.getsize(f"{OUT}/{k}") for k in os.listdir(OUT)})
+shards.write(OUT)
+print({k: os.path.getsize(f"{OUT}/{k}") for k in os.listdir(OUT) if k.endswith(".json")})
 print("with abstract", sum(1 for x in rows if x.get("ab")), "with ref links", sum(1 for x in rows if x.get("ref")),
       "with funders", sum(1 for x in rows if x.get("fd")), "tetfund", sum(1 for x in rows if x.get("tf")))
