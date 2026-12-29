@@ -17,12 +17,12 @@ Method:
 Outputs: ../site/data/scan.json and ../site/data/scan-ids.txt (the studies compared).
 To reproduce a run on the same studies: python scan.py --ids ../results/scan-2026-12-26-ids.txt
 """
-import datetime, json, math, os, re, sys, time, urllib.parse, urllib.request
+import datetime, json, math, os, re, sys, time
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-API = "https://api.openalex.org/"
-API_KEY = os.environ.get("OPENALEX_API_KEY", "")
+from net import get
+
 FILTER = "authorships.institutions.country_code:NG,is_retracted:false,is_paratext:false"
 SELECT = "id,doi,display_name,publication_year,type,language,authorships,funders,abstract_inverted_index"
 SHORT = {"F4320325463": "TETFund", "F4320335413": "PTDF"}
@@ -31,20 +31,6 @@ MIN_WORDS = 50
 VERY, RELATED = 0.40, 0.30
 TFIDF = dict(stop_words="english", ngram_range=(1, 2), min_df=2, max_df=0.5, sublinear_tf=True)
 OUT = "../site/data"
-
-
-def get(params, entity="works"):
-    if API_KEY:
-        params = {**params, "api_key": API_KEY}
-    url = API + entity + "?" + urllib.parse.urlencode(params, safe=":,|")
-    for attempt in range(4):
-        try:
-            with urllib.request.urlopen(url, timeout=90) as r:
-                return json.load(r)
-        except Exception as e:
-            print("retry", attempt, str(e).replace(API_KEY, "***") if API_KEY else e, file=sys.stderr)
-            time.sleep(4 * (attempt + 1))
-    raise SystemExit("scan: download failed")
 
 
 def nigerian_funders():

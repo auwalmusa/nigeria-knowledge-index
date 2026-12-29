@@ -62,7 +62,15 @@ The tests need no network access and run on every pull request. Their cases and 
 
 Records are retrieved from the [OpenAlex](https://openalex.org) API. For each of ten national challenges, NGKI collects the most-cited works published since 2010 and the most recent works that have a Nigerian affiliation and mention Nigeria in the title or abstract, together with works that record TETFund funding. Works with 40 or more authors are excluded. Challenges are assigned from OpenAlex Sustainable Development Goal labels and keyword rules.
 
-The pipeline runs every night at 02:17 UTC on GitHub Actions ([`refresh.yml`](.github/workflows/refresh.yml)) and deploys `site/` to GitHub Pages.
+The pipeline runs every night at 02:17 UTC on GitHub Actions ([`refresh.yml`](.github/workflows/refresh.yml)) and deploys `site/` to GitHub Pages. Failed downloads are tried again up to six times with growing waits ([`net.py`](harvest/net.py)).
+
+Before each deployment, [`validate.py`](harvest/validate.py) checks the data files. The run stops, and the live site stays as it is, if:
+
+- a file is damaged, or its counts and references do not agree;
+- the index holds 3,000 studies or fewer, or the scan compares 5,000 or fewer;
+- either count is more than 5% below the live site. If the live site cannot be read, only this check is skipped.
+
+A slow fall of less than 5% a night is not stopped, so each run prints the old and new counts. To publish an intended reduction, run the workflow by hand from the Actions tab with "Publish even if the number of studies fell by more than 5%" ticked.
 
 ## Duplication scan
 
@@ -106,8 +114,10 @@ The statistics reported in the preprint, including the sensitivity of the counts
 ├── assets/                         README figure
 ├── harvest/
 │   ├── harvest.py                  OpenAlex harvester
+│   ├── net.py                      API requests with retries
 │   ├── build.py                    site data builder
-│   └── scan.py                     duplication scan
+│   ├── scan.py                     duplication scan
+│   └── validate.py                 checks before publishing
 ├── results/                        archived scan output and the studies compared
 ├── site/                           static website
 │   ├── index.html

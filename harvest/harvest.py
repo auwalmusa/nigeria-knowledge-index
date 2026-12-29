@@ -6,11 +6,11 @@ For each of ten national challenges, collects the most-cited works since 2010 an
 most recent works with a Nigerian affiliation that mention Nigeria in the title or
 abstract, plus works that record TETFund funding. Raw API pages are written to raw/.
 """
-import datetime, json, os, sys, time, urllib.parse, urllib.request
+import datetime, json, os, time
 
-BASE = "https://api.openalex.org/works"
+from net import get
+
 TODAY = datetime.date.today().isoformat()
-API_KEY = os.environ.get("OPENALEX_API_KEY", "")
 NG = "authorships.institutions.country_code:NG"
 COMMON = f"{NG},authors_count:<40,is_retracted:false,is_paratext:false,type:article|review|preprint|book-chapter|dissertation|report"
 SDG = "sustainable_development_goals.id:https://metadata.un.org/sdg/"
@@ -38,20 +38,6 @@ SELECT = ("id,doi,display_name,publication_year,publication_date,type,primary_lo
           "referenced_works,related_works")
 
 
-def get(params):
-    if API_KEY:
-        params = {**params, "api_key": API_KEY}
-    url = BASE + "?" + urllib.parse.urlencode(params, safe=":,|<>/")
-    for attempt in range(4):
-        try:
-            with urllib.request.urlopen(url, timeout=60) as r:
-                return json.load(r), url
-        except Exception as e:
-            print("retry", attempt, str(e).replace(API_KEY, "***") if API_KEY else e, file=sys.stderr)
-            time.sleep(3 * (attempt + 1))
-    raise SystemExit("failed: " + (url.replace(API_KEY, "***") if API_KEY else url))
-
-
 def run():
     os.makedirs("raw", exist_ok=True)
     plan = []
@@ -67,7 +53,7 @@ def run():
             out = f"raw/{slug}-{kind}-{page}.json"
             if os.path.exists(out):
                 continue
-            data, url = get({**p, "per-page": 200, "page": page, "select": SELECT})
+            data = get({**p, "per-page": 200, "page": page, "select": SELECT})
             cost += data["meta"].get("cost_usd") or 0
             json.dump(data, open(out, "w"))
             print(slug, kind, page, len(data["results"]), "of", data["meta"]["count"])
@@ -77,10 +63,10 @@ def run():
         f = COMMON + ("," + q["filter"] if "filter" in q else "")
         if slug != "tetfund":  # require Nigeria in title or abstract
             f += ",title_and_abstract.search:" + (f"({q['search']}) AND Nigeria" if "search" in q else "Nigeria")
-        data, _ = get({"filter": f, "per-page": 1, "select": "id"})
+        data = get({"filter": f, "per-page": 1, "select": "id"})
         totals[slug] = data["meta"]["count"]
         cost += data["meta"].get("cost_usd") or 0
-    data, _ = get({"filter": "authorships.institutions.country_code:NG", "per-page": 1, "select": "id"})
+    data = get({"filter": "authorships.institutions.country_code:NG", "per-page": 1, "select": "id"})
     nigeria_all = data["meta"]["count"]
     json.dump({"totals": totals, "harvested": TODAY, "openalexNigeria": nigeria_all,
                "challenges": [[s, n, g] for s, n, g, _ in CHALLENGES]}, open("raw/meta.json", "w"))
