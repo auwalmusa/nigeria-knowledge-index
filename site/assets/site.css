@@ -90,6 +90,8 @@ main a:not([class]):hover{color:var(--nds-color-action-primary-hover)}
 
 /* Key figures */
 .nki-figures{margin-top:var(--nds-spacing-300);padding:var(--nds-spacing-300) 0;border-block:var(--nds-border-width-thin) solid var(--nds-color-border-divider)}
+.nki-figures .nds-key-figures__list{flex-wrap:wrap;row-gap:var(--nds-spacing-300)}
+@media (min-width:768px) and (max-width:1023px){.nki-figures .nds-key-figures__item:nth-child(n){flex-basis:50%}}
 
 /* Tables */
 .nki-table .nds-data-table__table{table-layout:auto}

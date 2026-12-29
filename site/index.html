@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nigeria Knowledge Index</title>
-<meta name="description" content="Search Nigerian research, the people behind it and who paid for it, and see the closest earlier studies before you start. A concept prototype, not a government service.">
+<meta name="description" content="Search Nigerian research, the people behind it and who paid for it, and see the closest earlier studies before you start. An independent public beta, not a government service.">
 <link rel="canonical" href="https://ngki.org/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ngki.org/">
 <meta property="og:title" content="Nigeria Knowledge Index">
-<meta property="og:description" content="Search Nigerian research, the people behind it and who paid for it. A concept prototype, not a government service.">
+<meta property="og:description" content="Search Nigerian research, the people behind it and who paid for it. An independent public beta, not a government service.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/inter-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,7 +24,7 @@
   <div class="nds-banner__inner">
     <div class="nds-banner__layout">
       <div class="nds-banner__content">
-        <p class="nds-banner__message">Concept prototype, not a government service. Version 0.3 holds <span id="nrec">real records</span> from OpenAlex, <span id="harv">refreshed every night</span>.</p>
+        <p class="nds-banner__message">Public beta, not a government service. Search holds a sample of <span id="nrec">studies</span> from OpenAlex, <span id="harv">refreshed every night</span>.</p>
         <div class="nds-banner__link-row"><a class="nds-link nds-link--md nds-banner__link" href="#sources">How it works</a></div>
       </div>
       <button type="button" class="nds-banner__dismiss" aria-label="Dismiss announcement" id="notice-close">
@@ -38,10 +38,10 @@
   <div class="nds-container">
     <div class="nds-header__inner">
       <div class="nds-header__identity-row">
-        <a class="nds-lockup nds-lockup--seal-name nds-lockup--desktop nki-lockup" href="#home" aria-label="Concept prototype: Nigeria Knowledge Index, home" id="lockup">
+        <a class="nds-lockup nds-lockup--seal-name nds-lockup--desktop nki-lockup" href="#home" aria-label="Public beta: Nigeria Knowledge Index, home" id="lockup">
           <svg class="nki-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false"><rect x="2" y="2" width="44" height="44" rx="8" stroke="currentColor" stroke-width="3"/><path d="M16 18L24 32L32 18Z" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="18" r="4.5" fill="currentColor"/><circle cx="32" cy="18" r="4.5" fill="currentColor"/><circle cx="24" cy="32" r="4.5" fill="currentColor"/></svg>
           <span class="nds-lockup__text">
-            <span class="nds-lockup__prefix">Concept prototype</span>
+            <span class="nds-lockup__prefix">Public beta</span>
             <span class="nds-lockup__name">Nigeria Knowledge Index</span>
           </span>
         </a>
@@ -65,6 +65,8 @@
             <li class="nds-primary-nav__item"><a class="nds-primary-nav__link" href="#match" data-nav="match">Match a problem</a></li>
             <li class="nds-primary-nav__item"><a class="nds-primary-nav__link" href="#funders" data-nav="funders">Funders</a></li>
             <li class="nds-primary-nav__item"><a class="nds-primary-nav__link" href="#sources" data-nav="sources">How it works</a></li>
+            <li class="nds-primary-nav__item"><a class="nds-primary-nav__link" href="#reports" data-nav="reports">Reports</a></li>
+            <li class="nds-primary-nav__item"><a class="nds-primary-nav__link" href="#about" data-nav="about">About</a></li>
           </ul>
           <button type="button" class="nds-primary-nav__trigger nds-primary-nav__menu-trigger" aria-expanded="false" aria-controls="mnav" id="menu-btn">
             <span class="nds-primary-nav__menu-icon" aria-hidden="true"></span><span id="menu-label">Menu</span>
@@ -74,6 +76,8 @@
             <li class="nds-primary-nav__mobile-row"><a class="nds-primary-nav__mobile-link" href="#match" data-nav="match">Match a problem</a></li>
             <li class="nds-primary-nav__mobile-row"><a class="nds-primary-nav__mobile-link" href="#funders" data-nav="funders">Funders</a></li>
             <li class="nds-primary-nav__mobile-row"><a class="nds-primary-nav__mobile-link" href="#sources" data-nav="sources">How it works</a></li>
+            <li class="nds-primary-nav__mobile-row"><a class="nds-primary-nav__mobile-link" href="#reports" data-nav="reports">Reports</a></li>
+            <li class="nds-primary-nav__mobile-row"><a class="nds-primary-nav__mobile-link" href="#about" data-nav="about">About</a></li>
           </ul>
         </nav>
       </div>
@@ -93,17 +97,20 @@
         <svg class="nki-footer-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false"><rect x="2" y="2" width="44" height="44" rx="8" stroke="currentColor" stroke-width="3"/><path d="M16 18L24 32L32 18Z" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="18" r="4.5" fill="currentColor"/><circle cx="32" cy="18" r="4.5" fill="currentColor"/><circle cx="24" cy="32" r="4.5" fill="currentColor"/></svg>
         <span class="nds-footer__name"><span class="nds-footer__name-text">Nigeria Knowledge Index</span></span>
       </a>
-      <p class="nki-footer-about">The index reuses records that already exist and links every record back to its source. Version 0.3 reads OpenAlex, an open catalogue of research (CC0). A concept from NigeriaRxiv; no public body has endorsed it.</p>
+      <p class="nki-footer-about">The index reuses records that already exist and links every record back to its source. It reads OpenAlex, an open catalogue of research (CC0). An independent project by Auwal Musa; no public body has endorsed it.</p>
     </div>
     <div class="nds-footer__legal">
       <ul class="nds-footer__legal-links">
         <li><a class="nds-footer__link" href="#sources">How it works</a></li>
+        <li><a class="nds-footer__link" href="#reports">Reports</a></li>
+        <li><a class="nds-footer__link" href="#about">About and contact</a></li>
+        <li><a class="nds-footer__link" href="#privacy">Privacy</a></li>
         <li><a class="nds-footer__link" href="https://openalex.org">OpenAlex</a></li>
         <li><a class="nds-footer__link" href="https://github.com/auwalmusa/nigeria-knowledge-index">Source code on GitHub</a></li>
         <li><a class="nds-footer__link" href="https://doi.org/10.5281/zenodo.25665293">Archived on Zenodo (DOI)</a></li>
         <li><a class="nds-footer__link" href="https://ngrxiv.org">NigeriaRxiv</a></li>
       </ul>
-      <p class="nds-footer__copyright">Concept prototype. Not a government service. ©&nbsp;2026 Auwal Musa. Code: AGPL-3.0. Content: CC BY 4.0. Records: OpenAlex (CC0). Built with the Nigerian Design System (MIT licence).</p>
+      <p class="nds-footer__copyright">Public beta. Not a government service. ©&nbsp;2026 Auwal Musa. Code: AGPL-3.0. Content: CC BY 4.0. Records: OpenAlex (CC0). Built with the Nigerian Design System (MIT licence).</p>
     </div>
   </div>
 </footer>
