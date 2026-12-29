@@ -15,7 +15,7 @@ OpenAlex (cached in harvest/raw/), and writes results/paper-stats-<date>.json wi
 
 Run from the repository root: python analysis/paper_stats.py [date]
 """
-import json, os, statistics, sys, urllib.request
+import json, os, statistics, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "harvest"))
@@ -49,11 +49,8 @@ def score_pairs(works, funders, floor):
 
 
 def cites(later, earlier):
-    url = f"{scan.API}works/{later}?select=referenced_works"
-    if scan.API_KEY:
-        url += f"&api_key={scan.API_KEY}"
-    with urllib.request.urlopen(url, timeout=60) as r:
-        refs = {x.rsplit("/", 1)[-1] for x in json.load(r).get("referenced_works") or []}
+    work = scan.get({"select": "referenced_works"}, f"works/{later}")
+    refs = {x.rsplit("/", 1)[-1] for x in work.get("referenced_works") or []}
     return earlier in refs
 
 

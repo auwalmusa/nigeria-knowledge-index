@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      allow_drop:
+        description: "Publish even if the number of studies fell by more than 5%"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -48,17 +53,14 @@ jobs:
           python scan.py
 
       - name: Check the data before publishing
+        env:
+          ALLOW_DROP: ${{ inputs.allow_drop }}
         run: |
-          python - <<'EOF'
-          import json
-          works = json.load(open("site/data/works.json"))
-          meta = json.load(open("site/data/meta.json"))
-          assert len(works) > 3000, f"only {len(works)} records: not publishing"
-          assert len(meta["challenges"]) == 10
-          scan = json.load(open("site/data/scan.json"))
-          assert scan["scanned"] > 5000, f"scan compared only {scan['scanned']} studies: not publishing"
-          print(len(works), "records, harvested", meta["harvested"], "; scan compared", scan["scanned"])
-          EOF
+          if [ "$ALLOW_DROP" = "true" ]; then
+            python harvest/validate.py --allow-drop
+          else
+            python harvest/validate.py
+          fi
 
       - uses: actions/configure-pages@v5
 
