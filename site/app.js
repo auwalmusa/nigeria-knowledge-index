@@ -170,7 +170,7 @@ function hero() {
       </div></div>
       <div class="nds-tabs__panel" role="tabpanel" id="p-search" aria-labelledby="t-search">
         ${searchBar(true)}
-        <div class="nki-under">${filterToggle()}<span class="nki-under__facts">${fmt(W.length)} studies · ${M.challenges.length} national challenges · ${M.refresh === 'nightly' ? 'refreshed every night' : 'snapshot of ' + esc(niceDate(M.harvested))}</span></div>
+        <div class="nki-under">${filterToggle()}<span class="nki-under__facts">A sample of ${fmt(W.length)} studies · ${M.challenges.length} national challenges · ${M.refresh === 'nightly' ? 'refreshed every night' : 'snapshot of ' + esc(niceDate(M.harvested))}</span></div>
         ${filterRow()}
         ${tryButtons('data-ex', EXAMPLES)}
       </div>
@@ -188,20 +188,21 @@ function hero() {
 
 function homeBelow() {
   const tot = M.totals || {};
+  const here = new Map(counts(W, w => w.ch || []));
   const tiles = M.challenges.map(([s, n, sdg]) => [s, n, sdg, tot[s] || 0]).sort((a, b) => b[3] - a[3]);
   return `
   <section class="nki-section" aria-labelledby="uses-h">
     <h2 class="nki-h2" id="uses-h">What you can do</h2>
     <div class="nki-uses">
       <a class="nki-use" href="#match"><span class="nki-use__k">Researchers</span><span class="nki-use__t">Look before you start</span><span class="nki-use__x">Describe a planned study and see the closest earlier Nigerian studies in this index, and who did them.</span></a>
-      <a class="nki-use" href="#funder-f4320325463"><span class="nki-use__k">Funders</span><span class="nki-use__t">See what TETFund paid for</span><span class="nki-use__x">${fmt(tot.tetfund)} studies with a Nigerian author record TETFund funding in OpenAlex.</span></a>
+      <a class="nki-use" href="#funder-f4320325463"><span class="nki-use__k">Funders</span><span class="nki-use__t">See what TETFund paid for</span><span class="nki-use__x">${fmt(tot.tetfund)} studies in OpenAlex record TETFund funding. ${fmt(W.filter(w => w.tf).length)} of them are here to search.</span></a>
       <a class="nki-use" href="#home" data-scope="researchers"><span class="nki-use__k">Entrepreneurs</span><span class="nki-use__t">Find the experts</span><span class="nki-use__x">Search a topic and get the Nigerian researchers and institutions who work on it.</span></a>
     </div>
   </section>
   <section class="nki-section" aria-labelledby="ch-h">
     <h2 class="nki-h2" id="ch-h">Browse by national challenge</h2>
-    <p class="nki-hint">Studies about Nigeria in OpenAlex, by challenge, on ${esc(niceDate(M.harvested))}.</p>
-    <ul class="nki-tiles">${tiles.map(([s, n, sdg, c]) => `<li><a class="nki-tile" href="#${esc(s)}"><span class="nki-tile__n">${esc(n)}</span><span class="nki-tile__c">${fmt(c)} studies · ${esc(sdg)}</span></a></li>`).join('')}</ul>
+    <p class="nki-hint">You can search the most cited and newest studies for each challenge here. OpenAlex holds many more. A study can sit under more than one challenge, so do not add the numbers up. Counts on ${esc(niceDate(M.harvested))}.</p>
+    <ul class="nki-tiles">${tiles.map(([s, n, sdg, c]) => `<li><a class="nki-tile" href="#${esc(s)}"><span class="nki-tile__n">${esc(n)}</span><span class="nki-tile__c">${fmt(here.get(s))} to search here<br>${fmt(c)} in OpenAlex</span></a></li>`).join('')}</ul>
   </section>
   <section class="nki-section" aria-labelledby="how-h">
     <h2 class="nki-h2" id="how-h">How it works</h2>
@@ -330,8 +331,8 @@ function challenge(slug) {
   ${crumbs([['#home', 'Search']], name)}
   <p class="nki-overline">National challenge · ${esc(sdg)}</p>
   <h1 class="nki-h1">${esc(name)}</h1>
-  ${figures([[fmt((M.totals || {})[slug]), 'studies about Nigeria in OpenAlex'], [fmt(ng.length), 'Nigerian institutions behind the studies in this index'], [oaShare + '%', 'of the studies in this index are free to read']],
-    `Source: OpenAlex, ${esc(niceDate(M.harvested))}. This index holds the ${fmt(recs.length)} most cited and newest of them.`)}
+  ${figures([[fmt(recs.length), 'studies to search here'], [fmt((M.totals || {})[slug]), 'studies about Nigeria in OpenAlex'], [fmt(ng.length), 'Nigerian institutions behind the studies in this index'], [oaShare + '%', 'of the studies in this index are free to read']],
+    `Source: OpenAlex, ${esc(niceDate(M.harvested))}. The studies here are mostly the most cited and newest of them.`)}
   <div class="nki-actions">
     <button type="button" class="nds-button nds-button--primary nds-button--md" id="within">Search within this challenge</button>
     ${btnLink('#match', 'Match a problem in this area')}
@@ -410,8 +411,8 @@ function institution(oaid) {
   ${crumbs([['#home', 'Search']], name)}
   <p class="nki-overline">Institution · ${esc(cc === 'NG' ? 'Nigeria' : cc)}</p>
   <h1 class="nki-h1">${esc(name)}</h1>
-  <p class="nki-meta">${ror ? `<a href="https://ror.org/${esc(ror)}">ROR ${esc(ror)}</a> · ` : ''}<a href="https://openalex.org/${esc(T.insts[ix][3])}">All its work on OpenAlex</a></p>
-  ${figures([[fmt(recs.length), 'studies in this index'], [fmt(chs.length), 'national challenges it works on']], `Source: OpenAlex, ${esc(niceDate(M.harvested))}.`)}
+  <p class="nki-meta">${ror ? `<a href="https://ror.org/${esc(ror)}">ROR ${esc(ror)}</a> · ` : ''}<a href="https://openalex.org/${esc(T.insts[ix][3])}">OpenAlex record</a></p>
+  ${figures([[fmt(recs.length), 'studies in this sample'], [fmt(chs.length), 'national challenges in those studies']], `Source: OpenAlex, ${esc(niceDate(M.harvested))}. This is a sample, not the institution’s full output. <a href="https://openalex.org/${esc(T.insts[ix][3])}">See all its work on OpenAlex</a>${cc === 'NG' ? ' or <a href="#reports">ask for a full report</a>' : ''}.`)}
   <div class="nki-two">
     ${panel('Challenges', chs.length ? bars(chs.map(([s, n]) => [`#${s}`, chName(s), n]), chs[0][1]) : '<p class="nki-empty">None tagged.</p>')}
     ${panel('Funders', table('Funders of ' + name, fd.slice(0, 10), funderHref, i => funder(i)[0], 'Funder'))}
@@ -581,7 +582,7 @@ function sources() {
       <li>NERD holds Nigeria’s academic records, and NAPiD indexes its journals.</li>
       <li>RICC, the Ministry’s research commercialisation committee, is designing how research reaches the market.</li>
       <li>The index is designed to link these records, not to replace or copy them. It reads metadata and abstracts only.</li>
-      <li>No public body has endorsed this prototype. Connections need each owner’s agreement.</li></ul>`)}
+      <li>No public body has endorsed this index. Connections need each owner’s agreement.</li></ul>`)}
   </div>
   <h2 class="nki-h2 nki-block">Where the records come from</h2>
   <div class="nds-data-table nki-table nki-sources">
@@ -635,11 +636,73 @@ document.getElementById('notice-close').addEventListener('click', () => {
   document.getElementById('main').focus();
 });
 
+const MAIL = '<a href="mailto:auwal@auwalmusa.com">auwal@auwalmusa.com</a>';
+
+function reports() {
+  setTitle('Research reports');
+  view.innerHTML = `
+  <h1 class="nki-h1">Research reports for universities</h1>
+  <p class="nki-lead">Search is free for everyone. Universities can also ask for a report on their own research, prepared for them and checked by a person.</p>
+  <div class="nki-actions">${btnLink('mailto:auwal@auwalmusa.com?subject=Research%20report', 'Email to ask for a report', 'primary')}</div>
+  <p class="nki-hint">Or write to ${MAIL}. Tell us your university and what you need the report for.</p>
+  <div class="nki-two">
+    ${panel('What a report covers', `<ul class="nki-list">
+      <li>Research output, growth and citations, compared with Nigeria as a whole.</li>
+      <li>Strongest fields, partners and funders.</li>
+      <li>Work on ten national challenges.</li>
+      <li>Records that look wrong: works credited to the wrong university or funder, and works with no DOI.</li>
+      <li>The research measures used in the national university ranking, and what to put right first.</li></ul>`)}
+    ${panel('What to expect', `<ul class="nki-list">
+      <li>Reports draw on a university’s wider record in OpenAlex, not only the ${fmt(W.length)} studies you can search here.</li>
+      <li>Every report states its sources, its date and its limits.</li>
+      <li>A report can help a university prepare its evidence. It cannot promise a higher rank.</li>
+      <li>Payment never changes search results, the duplication scan or how a university appears on this site.</li>
+      <li>This service is independent. It is not linked to NiTERAC, NUC, TETFund or the Ministry of Education.</li></ul>`)}
+  </div>`;
+}
+
+function about() {
+  setTitle('About and contact');
+  view.innerHTML = `
+  <h1 class="nki-h1">About and contact</h1>
+  <p class="nki-lead">The Nigeria Knowledge Index helps people find Nigerian research, the people behind it and who paid for it, before new money is spent.</p>
+  <div class="nki-two">
+    ${panel('Who runs it', `<p>Auwal Musa created the index and maintains it. It is an independent project. It is not a government service, and no public body has endorsed it.</p>
+      <p>The <a href="https://github.com/auwalmusa/nigeria-knowledge-index">source code</a> is open, so anyone can check how it works. To cite the index, use its <a href="https://doi.org/10.5281/zenodo.25665293">DOI on Zenodo</a>.</p>`)}
+    ${panel('Contact', `<p>Email ${MAIL} to:</p><ul class="nki-list">
+      <li>correct a record or add context to a pair in the <a href="#scan">duplication scan</a>;</li>
+      <li>ask for a <a href="#reports">research report</a>;</li>
+      <li>suggest a source of records or a partnership.</li></ul>
+      <p>If the mistake is in OpenAlex itself, we can show you what to ask them to correct.</p>`)}
+  </div>
+  <div class="nki-block">${panel('What you can and cannot find here', `<p>Search holds ${fmt(W.length)} studies: the most cited and newest for each of ten national challenges, and a set that records TETFund funding. OpenAlex lists ${fmt(M.openalexNigeria)} works with a Nigerian institution. If a study is not here, it may still exist. <a href="#sources">How records were chosen</a></p>`)}</div>`;
+}
+
+function privacy() {
+  setTitle('Privacy');
+  view.innerHTML = `
+  <h1 class="nki-h1">Privacy</h1>
+  <p class="nki-lead">You can use this site without an account. It sets no cookies and uses no advertising or visitor tracking.</p>
+  <div class="nki-two">
+    ${panel('When you visit', `<ul class="nki-list">
+      <li>Your searches run in your own browser. We do not receive or store them.</li>
+      <li>If you close the notice at the top, your browser remembers that until you close the tab.</li>
+      <li>GitHub hosts the site and records visitors’ IP addresses for security. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</li>
+      <li>Links to other sites, such as OpenAlex and journals, follow those sites’ own rules.</li>
+      <li>If you email us, we use your message only to reply and to deal with your request.</li></ul>`)}
+    ${panel('If you are a researcher listed here', `<ul class="nki-list">
+      <li>The site shows names, institutions, ORCID iDs and publications that are already public in OpenAlex.</li>
+      <li>We use them to help people find research and the people behind it.</li>
+      <li>To correct or remove something about you, email ${MAIL}. Say which record, and we will look into it. OpenAlex may also need to correct its own copy.</li></ul>`)}
+  </div>
+  <p class="nki-meta">Last changed on 29 December 2026.</p>`;
+}
+
 /* ---------- routing and start-up ---------- */
 let routed = false;
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
-  const nav = h === 'match' || h === 'funders' || h === 'sources' ? h : (!h || h === 'home' ? 'home' : '');
+  const nav = ['match', 'funders', 'sources', 'reports', 'about'].includes(h) ? h : (!h || h === 'home' ? 'home' : '');
   document.querySelectorAll('[data-nav]').forEach(a => {
     const on = a.dataset.nav === nav;
     a.toggleAttribute('aria-current', false); if (on) a.setAttribute('aria-current', 'page');
@@ -655,6 +718,9 @@ function route() {
   else if (h === 'funders') funders();
   else if (h === 'sources') sources();
   else if (h === 'scan') scanView();
+  else if (h === 'reports') reports();
+  else if (h === 'about') about();
+  else if (h === 'privacy') privacy();
   else home();
   if (routed) { scrollTo(0, 0); document.getElementById('main').focus({preventScroll: true}); }
   routed = true;
@@ -687,7 +753,7 @@ async function start() {
   W.forEach(w => byId.set(w.id, w));
   W.forEach(w => (w.ref || []).forEach(r => { if (!citedBy.has(r)) citedBy.set(r, []); citedBy.get(r).push(w.id); }));
   buildIndex();
-  document.getElementById('nrec').textContent = `${fmt(W.length)} real records`;
+  document.getElementById('nrec').textContent = `${fmt(W.length)} studies`;
   document.getElementById('harv').textContent = (M.refresh === 'nightly' ? 'refreshed every night, last on ' : 'taken on ') + niceDate(M.harvested);
   addEventListener('hashchange', route);
   route();
